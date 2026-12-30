@@ -129,7 +129,7 @@ function finish(){
   freeze()
   const s=sim,percent=Math.round(s.points/s.done)
   let best=s.points
-  const key='metro-v1/'+[line.id,s.from,s.to,s.start].join('-')
+  const key='metro-v1/'+[line.id,s.from,s.to,s.start,s.usedAuto?'auto':s.cab?'cab':'asistida'].join('-')
   try{
     best=Math.max(s.points,Number(localStorage.getItem(key))||0)
     localStorage.setItem(key,best)
@@ -163,6 +163,7 @@ function timetable(){if(sim&&!paused){freeze();trip(sim)}}
 function toggleAuto(){
   if(!sim||paused)return
   sim.auto=!sim.auto
+  if(sim.auto)sim.usedAuto=true
   sim.notch=0
   release()
   sim.alert(sim.auto?'Conducción automática':'Control manual',2)
@@ -344,7 +345,7 @@ async function start(){
   $('start').disabled=true
   $('loading').hidden=false
   text('loadingName','Línea '+line.id+' · '+line.stations[+$('from').value].n)
-  audio.start()
+  try{audio.start()}catch{audio.enabled=false;audioState()}
   await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))
   try{
     const s=new Service(line,+$('from').value,+$('to').value,+$('time').value,$('drive').value==='auto',$('drive').value==='cab')
@@ -376,7 +377,7 @@ async function start(){
   }catch(error){
     console.error(error)
     menu()
-    popup('No se pudo iniciar', '<p>El juego necesita WebGL 2 y aceleración gráfica. Actualiza el navegador o activa la aceleración por hardware e inténtalo de nuevo.</p>')
+    popup('No se pudo iniciar', '<p>Comprueba la conexión y la aceleración gráfica de WebGL 2. Prueba el perfil Ligera si tu equipo tiene poca memoria gráfica.</p>')
   }finally{
     $('loading').hidden=true
     $('start').disabled=false

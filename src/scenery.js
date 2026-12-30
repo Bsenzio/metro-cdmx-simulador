@@ -1,5 +1,24 @@
-import {T,Batch,pi,sign,colorScale,position} from './materials.js'
+import {T,Batch,pi,sign,colorScale,texture} from './materials.js'
 import {random,steel} from './model.js'
+export function foliage(){
+  const rand=random(8811)
+  const map=texture(256,256,g=>{
+    for(let i=0;i<22;i++){
+      const a=rand()*pi*2,dist=Math.sqrt(rand())*77
+      const x=128+Math.cos(a)*dist,y=128+Math.sin(a)*dist
+      g.lineWidth=1.1;g.strokeStyle='#6c6040'
+      g.beginPath();g.moveTo(128,151);g.lineTo(x,y);g.stroke()
+      for(let k=0;k<84;k++){
+        const angle=rand()*pi*2,r=rand()*34
+        const l=Math.floor(23+rand()*48+(128-y)*.16)
+        g.fillStyle='hsl('+(54+rand()*48)+', 22%, '+l+'%)'
+        g.beginPath();g.ellipse(x+Math.cos(angle)*r,y+Math.sin(angle)*r,2+rand()*6,1.6+rand()*2.4,angle,0,2*pi)
+        g.fill()
+      }
+    }
+  })
+  return new T.MeshStandardMaterial({map,roughness:.96,alphaTest:.38,side:T.DoubleSide})
+}
 export function cityWindows(seed){
   const rand=random(seed)
   return sign((g,w,h)=>{
@@ -48,6 +67,9 @@ export function wayside(track,start,m,windows,night){
           b(m.paint,0xab9f8c,x+side*1.321,.295,.075,.11,len)
         }
       }
+    }
+    if(!tunnel&&track.point(p)[1]<-.8){
+      for(const side of [-1,1])b(m.wall,0x817d73,-2+side*4.56,1.63,.47,5.1,len+.25)
     }
     if(!platform&&tunnel){
       b(m.wall,0x6c6963,-2,5.03,9,.44,len+.25)
@@ -118,6 +140,10 @@ export function wayside(track,start,m,windows,night){
         b(m.worn,0xeee8da,x,elevation+h,15.3,.4,width+.3)
         const l=night?.59:1
         face(windows,colorScale(tint,l),x-side*7.52,elevation+h/2,width-.2,h-.7,-side*pi/2)
+        for(const sideWall of [-1,1]){
+          const dz=sideWall*(width*.5+.025)
+          batch.face(windows,colorScale(tint,l*.87),f.x+x*f.c+dz*f.h,f.y+elevation+h/2,f.z-x*f.h+dz*f.c,14.85,h-.72,f.yaw+(sideWall===1?0:pi))
+        }
         if(h>13){
           b(m.matt,0x898882,x,elevation+h+1.16,5.4,2.34,4.88)
           c(m.matt,0x2b3137,x+4.3,elevation+h+1,1.53,1.8,1.53)
@@ -125,20 +151,30 @@ export function wayside(track,start,m,windows,night){
         }
       }
       for(let j=0;j<7;j++){
-        const {o,c,f,b}=run(start+rand()*48)
+        const {o,c,f,b,face}=run(start+rand()*48)
         const x=-2+side*(12+rand()*6)
         const h=2.9+rand()*5
         c(m.matt,0x554633,x,-f.y+h/2,.37,h,.37)
         const shade=rand()>.87?0x8a70a7:rand()>.5?0x4f773c:0x2a5640
-        for(let k=0;k<6;k++)o(m.matt,colorScale(shade,.65+rand()*.63),x+rand()*4-2,-f.y+h+rand()*2,2.9+rand(),3+rand(),3.4+rand())
+        for(let k=0;k<5;k++){
+          const lateral=rand()*3.8-1.9
+          const top=h+rand()*1.64
+          const lean=Math.atan2(-lateral,top-h*.48)
+          c(m.matt,0x433231,x+lateral*.5,-f.y+(h*.48+top)/2,.119,Math.hypot(lateral,top-h*.48),.119,0,lean)
+          const size=3.9+rand()*1.6
+          for(let idx=0;idx<3;idx++)face(m.leaves,colorScale(shade,1.7+rand()),x+lateral,-f.y+top,size,size*.88,idx*pi/3+.14,rand()*.84-.34)
+        }
         b(m.worn,0x777570,-2+10*side,-f.y-.6,12,.45,17)
       }
     }
     const {b,f}=run(start+24)
-    b(m.worn,0x656466,-2,-f.y-1.28,290,1.5,71)
+    for(const side of [-1,1])b(m.worn,0x656466,-2+side*73,-f.y-1.28,134,1.5,71)
     for(const x of [-23,19]){
       b(m.matt,0x424449,x,-f.y-.39,10,.07,51)
       b(m.matt,0xfbf1c1,x,-f.y-.34,.1,.045,51)
+      for(let lane=-1;lane<=1;lane+=2){
+        for(let i=0;i<6;i++)run(start+8*i).b(m.matt,0xbfbfb8,x+lane*3.1,-f.y-.32,.094,.038,2.8)
+      }
     }
   }
   // Señal de cantón y placa de aproximación.

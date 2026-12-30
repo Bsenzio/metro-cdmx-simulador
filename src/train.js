@@ -24,6 +24,18 @@ function fascia(dest){
     for(const i of [0,431]){
       g.beginPath();g.moveTo(i+376,590);g.lineTo(i+210,380);g.lineTo(i+106,430);g.lineTo(i+384,303);g.stroke()
     }
+    const rng=random(2300)
+    for(let j=0;j<9300;j++){
+      g.fillStyle='rgba(215,236,246,'+rng()*.16+')'
+      g.fillRect(rng()*w,rng()*h,1+rng()*1.5,.8+rng())
+    }
+    // Retícula del indicador LED, reflejos en el parabrisas y junta de goma.
+    g.fillStyle='#10101077'
+    for(let x=204;x<830;x+=5)g.fillRect(x,36,.8,93)
+    for(let y=36;y<127;y+=5)g.fillRect(202,y,625,.8)
+    g.strokeStyle='#111515';g.lineWidth=31
+    g.beginPath();g.roundRect(3,3,w-6,h-6,49);g.stroke()
+    g.strokeStyle='#575b5966';g.lineWidth=4;g.stroke()
     g.fillStyle='#ebf2fa';g.font='32px monospace';g.fillText('0632',923,568)
   },1024,624,true)
 }
@@ -59,6 +71,7 @@ function cabin(group,z,m,orange){
   const paint=m.paint.clone();paint.color.set(orange)
   const front=new T.Mesh(geom,paint)
   front.userData={unique:true,materials:[paint]};front.position.z=z
+  front.castShadow=true;front.receiveShadow=true
   group.add(front)
 }
 export function train(line,dest,m,opposite=false){
@@ -116,13 +129,29 @@ export function train(line,dest,m,opposite=false){
     }
     if(first){
       const z=nose-.081
+      for(const side of [-1,1]){
+        const xp=side*1.312
+        box(m.matt,0x151d21,xp,2.63,nose+.81,.025,1.27,1.09)
+        box(m.glass,0x3a4e59,xp*1.008,2.64,nose+.81,.024,1.11,.93)
+        box(m.rail,0x525a5a,xp*1.021,2.64,nose+1.04,.019,1.11,.03)
+        box(m.rail,0xcab8ac,xp*1.025,1.98,nose+1.21,.031,.32,.037)
+        box(m.matt,0x3d2a25,xp,2.133,nose+1.387,.025,2.47,.017)
+        for(let j=0;j<7;j++)box(m.paint,0x481d0e,xp,1.428+j*.057,nose+.728,.027,.026,.586)
+        for(let j=0;j<4;j++){
+          b.tube(m.rail,0x91908a,side*(.375+.239*j),1.066,z-.074,.03,.033,.03,pi/2)
+          box(m.matt,0x111719,side*.91,.62+j*.087,z-.052,.39,.038,.017)
+        }
+        box(m.paint,0x311c19,side*1.217,1.401,z,.015,1.11,.043)
+        b.tube(m.rail,0x99867b,side*.381,.687,z-.197,.05,.29,.05,pi/2)
+        b.tube(m.matt,0x25262b,side*.478,.476,z-.122,.059,.39,.06,0,0,side*.22)
+      }
       box(m.paint,0x212227,0,2.53,z,2.37,1.82,.069)
       b.face(front,0xffffff,0,2.644,z-.048,2.258,1.435,pi)
       box(m.paint,0x272623,0,1.66,z,2.28,.383,.08)
       for(const side of [-1,1]){
         b.tube(m.rail,0x93989a,side*.911,1.69,z-.056,.3,.082,.3,pi/2)
         b.tube(m.lamp,0xfffbd8,side*.911,1.69,z-.1,.209,.068,.209,pi/2)
-        b.face(m.glow,0xffda88,side*.911,1.69,z-.182,1.92,1.99,pi)
+        b.face(m.glow,0xffda88,side*.911,1.69,z-.182,1.44,1.44,pi)
         box(m.matt,0x1c1b1a,side*.92,.87,z,.48,.596,.082)
         b.tube(m.matt,0x262525,side*.92,.643,z+.213,.658,.413,.65,0,0,pi/2)
         box(m.rail,0xb0a9a1,side*.564,.74,z-.021,.069,.42,.078)
@@ -130,6 +159,9 @@ export function train(line,dest,m,opposite=false){
       }
       box(m.metal,0x34302d,0,.71,z-.151,.49,.32,.589)
       box(m.metal,0x453e34,0,.72,z-.44,.63,.41,.115)
+      box(m.metal,0x74695c,0,.734,z-.515,.52,.3,.078)
+      b.tube(m.matt,0x171a1d,0,.744,z-.588,.211,.16,.211,pi/2)
+      for(const dx of [-.185,.185])for(const y of [.64,.815])b.tube(m.rail,0x9c907f,dx,y,z-.562,.048,.041,.048,pi/2)
       for(const dx of [-.1,0,.1])box(m.paint,0xfff5dc,dx,1.261,z-.044,.052,.29,.044)
       box(m.paint,0xfff5dc,0,1.382,z-.043,.242,.038,.044)
       box(m.paint,0x762217,0,1.013,z-.021,2.42,.019,.052)

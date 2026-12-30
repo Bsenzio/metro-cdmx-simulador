@@ -51,6 +51,7 @@ export class Service {
     this.capacity=carCount(line.id)*(line.id==='12'?270:170)
     this.dest=Array(this.route.length).fill(0)
     this.auto=auto
+    this.usedAuto=auto
     this.cab=cab
     this.notch=0
     this.brakeLock=false

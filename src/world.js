@@ -1,7 +1,7 @@
 import {Effects,markReflectors,clouds,motes} from './effects.js'
 import {T,palette,environment,position,dispose,pi} from './materials.js'
 import {demand,clamp} from './model.js'
-import {wayside,cityWindows} from './scenery.js'
+import {wayside,cityWindows,foliage} from './scenery.js'
 import {station} from './station.js'
 import {train} from './train.js'
 import {crowd} from './people.js'
@@ -19,6 +19,7 @@ export class World{
     scene.background=new T.Color(0x151b22)
     this.camera=new T.PerspectiveCamera(64,1,.07,540)
     this.mat=palette()
+    this.mat.leaves=foliage()
     markReflectors(this.mat)
     this.clouds=clouds()
     this.motes=motes(this.mat.glow.map)

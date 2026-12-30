@@ -27,9 +27,9 @@ const combine=`
   vec3 reflection(vec3 P,vec3 N,vec3 base,float r){
     vec3 V=normalize(P);
     vec3 R=reflect(V,N);
-    float t=.095+hash(gl_FragCoord.xy)*.09;
+    float t=.123;
     vec3 hit=P+N*.034;
-    float prev=0.;
+    float prev=0.,lastT=0.;
     for(int i=0;i<23;i++){
       vec3 ray=hit+t*R;
       if(ray.z>-.1)break;
@@ -38,11 +38,23 @@ const combine=`
       if(min(uv.x,uv.y)<0.||max(uv.x,uv.y)>1.)break;
       float diff=-ray.z-distanceAt(uv);
       if(diff>=0. && diff<.17+t*.13 && prev<.05 && t>.18){
+        float lo=lastT,hi=t;
+        for(int b=0;b<4;b++){
+          float mid=(lo+hi)*.5;
+          vec3 probe=hit+mid*R;
+          vec4 clip=project*vec4(probe,1.);
+          uv=.5+.5*clip.xy/clip.w;
+          if(-probe.z>distanceAt(uv))hi=mid;
+          else lo=mid;
+        }
         float edge=clamp((.5-max(abs(uv.x-.5),abs(uv.y-.5)))*12.,0.,1.);
         float fresnel=.34+.66*pow(1.-clamp(dot(-V,N),0.,1.),3.);
-        return mix(base,min(texture2D(colorTex,uv).rgb,vec3(2.8)),r*fresnel*edge*(1.-smoothstep(8.,18.,t)));
+        vec2 spread=pixel*(1.15+.15*t);
+        vec3 reflected=(texture2D(colorTex,uv+spread).rgb+texture2D(colorTex,uv-spread).rgb+
+          texture2D(colorTex,uv+vec2(spread.x,-spread.y)).rgb+texture2D(colorTex,uv+vec2(-spread.x,spread.y)).rgb)*.25;
+        return mix(base,min(reflected,vec3(2.25)),r*fresnel*edge*(1.-smoothstep(8.,18.,t)));
       }
-      prev=diff;
+      prev=diff;lastT=t;
       t+=.105+.16*t;
     }
     return base;
@@ -75,7 +87,7 @@ const combine=`
         col=reflection(P,n,col,(1.-original.a)*1.07);
       }
     }
-    col+=.22*texture2D(bloom,q).rgb;
+    col+=.175*texture2D(bloom,q).rgb;
     gl_FragColor=vec4(max(vec3(0.),col),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
