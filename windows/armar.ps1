@@ -13,8 +13,8 @@ if (!(Test-Path "$nuget\lib\net462\Microsoft.Web.WebView2.Core.dll")) {
 }
 Copy-Item "$nuget\lib\net462\Microsoft.Web.WebView2.Core.dll","$nuget\lib\net462\Microsoft.Web.WebView2.WinForms.dll","$nuget\runtimes\win-x64\native\WebView2Loader.dll" -Destination $dest -Force
 Copy-Item "$nuget\LICENSE.txt" -Destination "$dest\WebView2-LICENSE.txt" -Force
-Copy-Item -LiteralPath 'windows\LEEME.txt','FUENTES.md','README.md' -Destination $dest -Force
-Copy-Item -LiteralPath 'index.html','barrio.css','estilo.css','panel.css','src','vendor','assets','datos' -Destination "$dest\juego" -Recurse -Force
+Copy-Item -LiteralPath 'windows\LEEME.txt','FUENTES.md','README.md','REFERENCIAS.md' -Destination $dest -Force
+Copy-Item -LiteralPath 'index.html','atlas.html','barrio.css','estilo.css','panel.css','src','vendor','assets','datos' -Destination "$dest\juego" -Recurse -Force
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /platform:x64 /optimize+ "/out:$dest\MetroCDMX.exe" "/reference:$dest\Microsoft.Web.WebView2.Core.dll" "/reference:$dest\Microsoft.Web.WebView2.WinForms.dll" /reference:System.Drawing.dll /reference:System.Windows.Forms.dll windows\Metro.cs
 if($LASTEXITCODE -ne 0){throw 'Falló la compilación de MetroCDMX'}
 Compress-Archive -Path $dest -DestinationPath 'work\Metro-CDMX-Windows-x64.zip' -Force

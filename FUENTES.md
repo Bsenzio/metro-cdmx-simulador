@@ -102,3 +102,7 @@ Los perfiles se basan en las [dimensiones del NM-83A](https://www.metro.cdmx.gob
 Las fechas de las 195 altas en 12 líneas proceden de la [cronología del Metro](https://metro.cdmx.gob.mx/cronologia-del-metro). El archivo [historia.js](datos/historia.js) contiene 163 notas originales y las páginas de lectura consultadas para cada nombre. El año de la línea seleccionada puede ser posterior al de la primera apertura en una correspondencia. Las postales son ilustraciones de fantasía. Las 24 de la Línea 2 son individuales. El resto de la red comparte una escena de la ciudad con el pictograma de cada estación.
 
 La imagen de la sala evoca el antiguo Puesto Central de Control de Delicias. Se consultó [la cobertura fotográfica de Uno TV](https://www.unotv.com/estados/ciudad-de-mexico/metro-cdmx-antes-y-despues-del-incendio-en-el-centro-de-control/). El juego omite el siniestro. Los controles, tiempos, incidentes, personajes, locuciones y ruedas de prensa son invenciones del simulador. La sala, el vocero y el arte del álbum se crearon con generación de imágenes para este proyecto.
+
+## Extensión a once líneas
+
+El [atlas de referencias](REFERENCIAS.md) registra por estación la foto principal, su tipo de vista y el video de la línea. En varios casos incluye una toma adicional del lugar. El juego utiliza los modelos originales elaborados con [Blender](modelos/red.py) y muestra los enlaces en Historias. No distribuye las grabaciones ni las fotos de terceros.

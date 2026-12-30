@@ -183,7 +183,10 @@ $('time').innerHTML=Array.from({length:37},(_,i)=>{
   return '<option value="'+t+'">'+clock(t,false)+'</option>'
 }).join('')
 $('time').value=8*3600
-choose(line)
+const query=new URLSearchParams(location.search)
+line=red.find(l=>l.id===query.get('linea')?.toUpperCase())||line
+const startAt=line.stations.findIndex(s=>s.n===query.get('estacion'))
+choose(line,Math.max(0,startAt))
 for(const id of ['from','to'])$(id).onchange=()=>{
   if($('from').value===$('to').value)$(id==='from'?'to':'from').value=+$(id).value===0?line.stations.length-1:0
   updateSetup()
@@ -428,7 +431,7 @@ function hud(s){
     verify:['Confirmar salida',green?'Verde':'Rojo',green?'Pulsa Q para confirmar la señal y liberar la tracción.':'Puertas aseguradas. Espera la señal verde.',s.stage/1.4],
     miss:['Fuera de la marca',Math.abs(d).toFixed(1)+' m','Pulsa Q para corregir la posición del tren.',1],
     align:['Alineando tren',Math.abs(d).toFixed(1)+' m','Corrección automática a velocidad reducida.',1-Math.abs(d)/6.5],
-    ready:['Abrir puertas',s.last?'Terminal':s.waiting+' en espera','Pulsa E para iniciar el servicio de andén.',0],
+    ready:['Abrir puertas',s.last?'Terminal':s.waiting+' en espera','Pulsa E para abrir del lado '+(s.profile.track.island(s.current)?'izquierdo.':'derecho.'),0],
     opening:['Abriendo puertas','', 'Espera a que se abran por completo.',s.door],
     exchange:['Intercambio',Math.ceil(s.duration-s.stage)+' s','Suben '+s.boarded+' de '+s.board+'   ·   Bajan '+s.exited+' de '+s.out,s.stage/s.duration],
     clear:['Cerrar puertas',s.last?'Terminal':'Vía libre','Pulsa E para '+(s.last?'terminar el recorrido.':'cerrar y salir.'),1],

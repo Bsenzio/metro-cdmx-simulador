@@ -1,3 +1,4 @@
+import {arquitectura} from '../datos/arquitectura.js'
 import {clamp} from './model.js'
 const mix=(a,b,t)=>a+(b-a)*t
 const smooth=t=>(t=clamp(t,0,1),t*t*(3-2*t))
@@ -10,6 +11,7 @@ export class Track{
     this.dir=sim.dir
     this.offset=69
     this.data=[]
+    this.types=arquitectura[sim.line.id]
     this.path=sim.line.points
     this.chain=[0]
     for(let i=1;i<this.path.length;i++){
@@ -76,10 +78,23 @@ export class Track{
     const yaw=Math.atan2(p[0]-q[0],p[2]-q[2]), c=Math.cos(yaw),h=Math.sin(yaw)
     return {x,y,z,c,h,yaw,pitch:Math.atan2(q[1]-p[1],Math.hypot(q[0]-p[0],q[2]-p[2]))}
   }
+  island(st){return !!this.types?.[st.index]?.isla}
+  // Distancia transversal de la contravía. La vía de la cabina conserva
+  // su trayectoria y la otra se abre suavemente antes del andén central.
+  other(s){
+    if(!this.types)return -4
+    const u=s+this.offset
+    const [a,b]=this.pair(u)
+    const widen=st=>this.island(st)?smooth((229-Math.abs(u-st.at))/137):0
+    return -4-10.56*Math.max(widen(a),widen(b))
+  }
+  otherYaw(s){
+    return Math.atan((this.other(s-1.5)-this.other(s+1.5))/3)
+  }
   area(s){
     const [a,b]=this.pair(s+this.offset)
     const st=Math.abs(a.at-s-this.offset)<Math.abs(b.at-s-this.offset)?a:b
     const d=s+this.offset-st.at
-    return {st,d,platform:Math.abs(d)<90,tunnel:this.point(s)[1]<-4.35}
+    return {st,d,island:this.island(st),platform:Math.abs(d)<90,tunnel:this.point(s)[1]<-4.35}
   }
 }

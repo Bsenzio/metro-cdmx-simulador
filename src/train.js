@@ -99,7 +99,7 @@ export function train(line,dest,m,opposite=false){
   const orange=kind==='clásico'?0xe26625:kind==='nuevo'?0xf24f10:0xf34c0a
   for(let i=0;i<count;i++){
     const len=lengthOf(line.id,i),first=i===0,span=(len-1.26)/4, nose=-len/2+.16
-    const b=new Batch(),left=new Batch(),right=new Batch()
+    const b=new Batch(),left=[new Batch(),new Batch()],right=[new Batch(),new Batch()]
     const box=(...a)=>b.box(...a)
     const long=len-(first?1.08:.62)
     b.soft(m.paint,orange,0,2.21,first?.23:0,2.55,2.79,long)
@@ -142,7 +142,7 @@ export function train(line,dest,m,opposite=false){
           if(j!==1) for(let k=0;k<4;k++)box(m.matt,0x482817,side*1.293,1.555+k*.072,center,.027,.028,.8)
         }
         for(const sign of [-1,1]){
-          const doors=sign===1?right:left
+          const doors=(sign===1?right:left)[side>0?0:1]
           const y=z+sign*.347
           const sx=side*1.329
           doors.box(m.paint,0xd0c7b7,sx,2.15,y,.048,2.13,.685)
@@ -196,8 +196,8 @@ export function train(line,dest,m,opposite=false){
     }
     const car=b.finish()
     if(first)cabin(car,nose,m,orange)
-    const a=left.finish(),c=right.finish()
-    car.add(a,c)
+    const a=left.map(q=>q.finish()),c=right.map(q=>q.finish())
+    car.add(...a,...c)
     // Ancho exterior de caja (2.50 m) y envolvente superior (3.60 m sobre rodamiento).
     car.scale.x=2.5/2.55
     cars.push({car,a,c})
@@ -207,10 +207,13 @@ export function train(line,dest,m,opposite=false){
     cars.forEach(({car,a,c},i)=>{
       const mid=s+(opposite?1:-1)*carCenter(line.id,i)
       const f=track.frame(mid)
-      position(car,f,opposite?-4:0,0,opposite?pi:0)
+      position(car,f,opposite?track.other(mid):0,0,opposite?pi+track.otherYaw(mid):0)
       if(opposite)car.rotation.x=-f.pitch
-      a.position.z=-.639*door
-      c.position.z=.639*door
+      const open=track.area(mid).island?1:0
+      for(let d=0;d<2;d++){
+        a[d].position.z=d===open?-.639*door:0
+        c[d].position.z=-a[d].position.z
+      }
     })
   }}
 }

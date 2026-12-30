@@ -119,6 +119,8 @@ export function crowd(track,st,m,amount){
   const shades=new T.InstancedMesh(new T.PlaneGeometry(1,1),m.shadow,count)
   shades.userData.unique=true;shades.frustumCulled=false
   group.add(shades)
+  const island=track.island(st)
+  if(island)group.scale.x=-1
   position(group,track.frame(st.at-track.offset))
   const base=Math.floor(rng()*variants.length)
   for(let j=0;j<count;j++){
@@ -190,9 +192,9 @@ export function crowd(track,st,m,amount){
       if(o.instanceColor)o.instanceColor.needsUpdate=true
     }
   }
-  const local=track.sim.line.id==='2'?passers(group,st,m):null
+  const local=passers(group,st,m,island)
   update(0)
-  return {group,update(...args){update(...args);local?.(args[0])}}
+  return {group,update(...args){update(...args);local(args[0])}}
 }
 // Caminantes en escaleras y pasillos, vendedores y pasajeros dentro del vagón.
 function actors(group,n,m,seed){
@@ -226,7 +228,7 @@ function actors(group,n,m,seed){
     shades.instanceMatrix.needsUpdate=true
   }
 }
-function passers(group,st,m){
+function passers(group,st,m,island){
   const carts=[-64.7,-24.7,35.3,65.3]
   const show=actors(group,34,m,st.index*11)
   return t=>show(t,put=>{
@@ -241,7 +243,7 @@ function passers(group,st,m){
         const y=1.115+Math.max(0,1.06-.68*d)
         const z=z0+(j===1?.65:-.55)+Math.max(0,d-3.25)*(j===1?-1:1)
         const dir=-(1-bend)*pi/2*side+(j===1?pi*bend:0)
-        put(idx,-2+(x+2)*side,y,z,dir+(entering?0:pi),a,1,Math.abs(z)<87)
+        put(idx,island?7.28+(x-7.28)*side:-2+(x+2)*side,y,z,dir+(entering?0:pi),a,1,Math.abs(z)<87)
       }
     }
   })
@@ -266,10 +268,11 @@ function vendedor(group,sim,m,car){
     const time=off?sim.stage:sim.elapsed-(v?.time??0)
     const show=v?.car===car&&time>=0&&(sim.i===v.at||sim.i===v.at+1&&(['run','ready','opening','align','miss'].includes(sim.phase)||off&&time<2.5))
     const travel=off?Math.min(2.8,time*1.24):Math.min(2.55+span,time*1.28)
-    const x=off?travel:Math.max(0,2.55-travel)
+    const side=sim.profile.track.area(sim.x).island?-1:1
+    const x=side*(off?travel:Math.max(0,2.55-travel))
     const z=.21-span*.5-(off?span:clamp(travel-2.55,0,span))
     const stride=off?1:clamp((2.55+span-travel)*2,0,1)
-    const angle=off?pi/2:-pi/2-pi/2*clamp((travel-2.27)*2.45,0,1)+.08*Math.sin(time*2)*(1-stride)
+    const angle=side*(off?pi/2:-pi/2-pi/2*clamp((travel-2.27)*2.45,0,1)+.08*Math.sin(time*2)*(1-stride))
     actor(sim.elapsed,put=>put(0,x,1.125,z,angle,travel,stride,!!show))
     speaker.visible=!!show
     speaker.position.set(x,1.125+.017*stride*Math.cos(travel*8.54),z)

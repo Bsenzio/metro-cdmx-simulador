@@ -162,7 +162,8 @@ export class World{
     const x=sim.x
     this.sync()
     const open=!['run','miss','align','verify'].includes(sim.phase)
-    const {tunnel,platform}=track.area(x)
+    const {tunnel,platform,island,st:near}=track.area(x)
+    const faceSide=island&&Math.abs(x-near.at)<149?-1:1
     if(this.follow)this.mode=open?1:0
     const ride=this.mode===0||this.mode===3
     const inside=this.mode===4||this.mode===5
@@ -203,11 +204,11 @@ export class World{
       const mid=x-carCenter(sim.line.id,this.car-1)
       const f=track.frame(mid)
       position(this.room.group,f)
-      this.room.doors(sim.door);this.riders()
+      this.room.doors(sim.door,island);this.riders()
       const side=this.mode===5
-      const forward=new T.Vector3(side?.13:0,side?2.439:2.661,(side?.21:2.46))
+      const forward=new T.Vector3(side?.13*faceSide:0,side?2.439:2.661,(side?.21:2.46))
       camera.position.copy(forward.applyEuler(this.room.group.rotation).add(this.room.group.position))
-      camera.rotation.set(f.pitch+(side?-.013:-.096)+this.lift,f.yaw+(side?-pi/2:0)+this.offset,0,'YXZ')
+      camera.rotation.set(f.pitch+(side?-.013:-.096)+this.lift,f.yaw+(side?-pi/2*faceSide:0)+this.offset,0,'YXZ')
       camera.fov=side?68:79
     }else if(this.mode===6||this.mode===7){
       const station=sim.route.reduce((a,b)=>Math.abs(b.at-x)<Math.abs(a.at-x)?b:a)
@@ -215,7 +216,7 @@ export class World{
       const at=fixed?station.at-8:x-carCenter(sim.line.id,this.car-1)
       const zone=track.area(at)
       const side=zone.platform?4.78:zone.tunnel?1.94:5.75
-      camera.position.copy(vec(track.frame(at),fixed?3.34:side,(fixed?3.86:2.47)+this.lift*2))
+      camera.position.copy(vec(track.frame(at),(fixed?3.34:side)*(zone.island&&zone.platform?-1:1),(fixed?3.86:2.47)+this.lift*2))
       camera.lookAt(vec(track.frame(at+(fixed?-15:0)+this.offset*11),0,2.32))
       camera.fov=fixed?59:72
     }else if(this.mode===8){
@@ -230,13 +231,13 @@ export class World{
     }else if(this.mode===1){
       const a=clamp(this.offset,-.53,1.02)
       const f=track.frame(x+5.61+1.85*Math.sin(a))
-      camera.position.copy(vec(f,(platform?3.41:1.79)-Math.sin(a)*1.55,(platform?2.58:2.4)+this.lift*2))
+      camera.position.copy(vec(f,faceSide*((platform?3.41:1.79)-Math.sin(a)*1.55),(platform?2.58:2.4)+this.lift*2))
       const look=track.frame(x-(camera.aspect<1?.71:3.79))
-      camera.lookAt(vec(look,.46,2.11))
+      camera.lookAt(vec(look,.46*faceSide,2.11))
       camera.fov=camera.aspect<1?64:47
     }else{
       const f=track.frame(x-17)
-      camera.position.copy(vec(f,(platform?2.61:1.79)+this.offset*.47,(platform||tunnel?3.27:5.17)+this.lift))
+      camera.position.copy(vec(f,faceSide*((platform?2.61:1.79)+this.offset*.47),(platform||tunnel?3.27:5.17)+this.lift))
       camera.lookAt(vec(track.frame(x+8),.91,2.38))
       camera.fov=63
     }
@@ -268,7 +269,7 @@ export class World{
       const l=this.spots[i]
       const p=12*Math.round(x/12)+12*(i-2)
       const zone=track.area(p)
-      const gx=zone.platform?(i%2===0?2.91:-2.4):(i%2===0?1.62:-5.45)
+      const gx=zone.platform?(zone.island?(i%2===0?-2.91:-11.65):i%2===0?2.91:-2.4):(i%2===0?1.62:-5.45)
       const y=zone.platform?4.67:2.75
       l.position.copy(vec(track.frame(p),gx,y))
       l.color.setHex(i%2?0xc2e7ff:0xffe2b6)

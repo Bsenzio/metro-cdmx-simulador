@@ -1,6 +1,6 @@
 # Metro Ciudad de México
 
-[Presentación en tres idiomas y videos](https://bsenzio.github.io/metro-cdmx-simulador/metrosimcdmx/) · [Windows x64](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.3.1/Metro-CDMX-Windows-x64.zip) · [**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
+[Presentación en tres idiomas y videos](https://bsenzio.github.io/metro-cdmx-simulador/metrosimcdmx/) · [Windows x64](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.4.0/Metro-CDMX-Windows-x64.zip) · [**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
 
 Conduce en las 12 líneas de la red. Elige dos estaciones de la misma línea, el sentido y la hora. Tu objetivo es dejar a cada pasajero en su destino, respetar los límites y frenar junto a la marca del andén.
 
@@ -52,13 +52,26 @@ El modo **Asistida** usa W y S sostenidas, con frenado de aproximación y una to
 
 Cada llegada vale hasta 100 puntos. Se reparten 40 por puntualidad, 35 por precisión y 25 por conducción. Las intervenciones de seguridad restan puntos. La mejor marca se guarda en el navegador para cada línea, tramo y hora.
 
+## Andenes de toda la red · 0.4
+
+[Atlas visual con las 171 capturas, fotografías y videos](https://bsenzio.github.io/metro-cdmx-simulador/atlas.html)
+
+[Visita Candelaria en la Línea 1](https://bsenzio.github.io/metro-cdmx-simulador/?linea=1&estacion=Candelaria) o [Canal de San Juan en la Línea A](https://bsenzio.github.io/metro-cdmx-simulador/?linea=A&estacion=Canal%20de%20San%20Juan). En **Historias** puedes comparar el juego con la fotografía y abrir el recorrido de la línea.
+
+![Llegada a Cuauhtémoc](capturas/linea1-cuauhtemoc.jpg)
+
+- Las 171 paradas de las otras once líneas se suman a las 24 de la Línea 2. Se cuentan los transbordos por línea. Las cubiertas, los soportes, la iluminación y los detalles de cada módulo siguen las [fichas de referencia](REFERENCIAS.md).
+- En 29 paradas con andén central, la contravía se separa, la gente espera a la izquierda del conductor y las puertas se abren de ese lado. Los trenes con andén lateral abren a la derecha. Las terminales con tres o más vías y las conexiones se simplifican.
+- Los once [proyectos nuevos y el original de la Línea 2](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.4.0/Metro-Red-Blender.zip) se pueden editar en Blender. En los nuevos, cada cuadro de la línea de tiempo selecciona la cámara de una estación en orden de recorrido. Las vías y el equipamiento de referencia de la maqueta se reemplazan en el juego por piezas interactivas.
+- Para regenerar una línea desde la raíz, ejecuta `blender -b --factory-startup --python-exit-code 1 -P modelos/red.py -- 1` con Blender 3.3. Sustituye el último argumento por el número o letra de la línea. Los parámetros están en `modelos/fichas.json`. El proyecto se guarda en `work/lineas`, los módulos en `assets/red` y el índice del juego en `datos/arquitectura.js`. La Línea 2 conserva su propio generador en `modelos/linea2.py`.
+
 ## Novedades de la versión 0.3
 
 ![Interior de vagón](capturas/vagon.jpg)
 
 Las nueve vistas incluyen cabina, andén, exterior, vía libre, vagón, ventanilla, andén lateral, estación y tercera persona. Para girar la cámara orbital, arrastra la escena. Usa la rueda o los botones para ajustar el zoom. En el menú de cámaras puedes desmarcar vistas del ciclo. La cámara fija sigue al tren fuera de la estación.
 
-- La Línea 2 tiene módulos específicos de Blender, tráfico de superficie, vendedores y caminantes. La distribución de los trenes clásicos, mixtos y modernos es una elección visual. Los acabados y recorridos no son réplicas milimétricas.
+- La Línea 2 introdujo los módulos de Blender, el tráfico de superficie, los vendedores y los caminantes. La distribución de los trenes clásicos, mixtos y modernos es una elección visual. Los acabados y recorridos no son réplicas milimétricas.
 - Los 163 nombres de estación tienen pictogramas propios. Elige fecha y clima en el menú. En automático se simula la temporada mediante la fecha, sin consultar el pronóstico. La lluvia en tramos abiertos reduce la tracción y el frenado de servicio.
 - Los avisos dan preferencia a una voz femenina mexicana si el dispositivo dispone de ella. En **Voz y avisos** puedes elegir grabaciones locales para esta sesión, incluyendo un tono llamado `aviso.mp3` y archivos por estación. Puedes desactivar los pregones, las conversaciones y la sátira de TV Andén en la portada o al pausar.
 - Para Windows extrae todo el ZIP y abre `MetroCDMX.exe`. Usa el [entorno WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) de Windows x64 y .NET Framework 4.6.2 o posterior. El ejecutable no está firmado. Para recompilar, ejecuta `windows/armar.ps1` en PowerShell desde la raíz del proyecto.

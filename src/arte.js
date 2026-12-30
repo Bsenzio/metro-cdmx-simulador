@@ -1,4 +1,5 @@
 import {T,Batch,sign,pi} from './materials.js'
+import {arquitectura} from '../datos/arquitectura.js'
 import {GLTFLoader} from '../vendor/gltf.js'
 import {clock,clamp,lengthOf,seatPlan,random} from './model.js'
 import {stock,monitor} from './tv.js'
@@ -7,32 +8,59 @@ const loader=new GLTFLoader(),files=new Map()
 const models=new Map()
 function asset(name){
   if(files.has(name))return files.get(name)
-  const p=loader.loadAsync('assets/l2/'+name+'.glb').then(a=>{
+  const p=loader.loadAsync('assets/'+(name.includes('/')?name:'l2/'+name)+'.glb').then(a=>{
     models.set(name,a.scene)
   }).catch(err=>{files.delete(name);console.warn('Modelo opcional',name,err.message)})
   files.set(name,p)
   return p
 }
+const stationKey=(line,i)=>(line==='2'?'':'red/'+line+'/')+String(i).padStart(2,'0')
 let heights=[]
 export async function prepareArt(s){
-  const pending=[asset('cabina'),asset('butaca'),metro.decode().catch(()=>{})]
-  if(s.line.id==='2'){
-    pending.push(fetch('assets/l2/alturas.json').then(r=>r.json()).then(l=>{heights=l}))
-    for(let k=0;k<4;k++)pending.push((async()=>{
-      for(let i=k;i<s.route.length;i+=4)await asset(String(s.route[i].index).padStart(2,'0'))
-    })())
+  const id=s.line.id
+  const route=s.route.map(st=>stationKey(id,st.index))
+  // Retener las piezas de cabina y las estaciones comunes al siguiente viaje.
+  for(const [name,root] of models){
+    if(name==='cabina'||name==='butaca'||route.includes(name))continue
+    root.traverse(o=>{if(o.isMesh){o.geometry.dispose();o.material.dispose()}})
+    models.delete(name);files.delete(name)
   }
+  const pending=[asset('cabina'),asset('butaca'),metro.decode().catch(()=>{})]
+  if(id==='2'&&!heights.length)pending.push(fetch('assets/l2/alturas.json').then(r=>r.json()).then(l=>{heights=l}))
+  for(let k=0;k<4;k++)pending.push((async()=>{
+    for(let i=k;i<route.length;i+=4)await asset(route[i])
+  })())
   await Promise.all(pending)
 }
 export const roofHeight=i=>heights[i]
-export function structure(group,i){
-  const root=models.get(String(i).padStart(2,'0'))
+export const profile=(id,i)=>models.has(stationKey(id,i))?arquitectura[id]?.[i]:null
+export function structure(group,i,line,m,island){
+  const root=models.get(stationKey(line,i))
   if(!root)return
+  if(island){
+    const shell=new T.Group()
+    shell.position.x=-5.28
+    group.add(shell)
+    group=shell
+  }
   root.updateMatrixWorld(true)
   const matrix=new T.Matrix4()
   root.traverse(o=>{
     if(!o.isMesh)return
-    if(o.name.startsWith('Acceso'))group.add(o.clone())
+    if(line!=='2'&&o.geometry.attributes.uv&&!o.material.normalMap){
+      const mat=o.material
+      const source=/Piedra|Concreto|Basalto/.test(mat.name)?m.wall:/Acero|Aluminio|Perfil/.test(mat.name)?m.metal:null
+      if(source){
+        mat.normalMap=source.normalMap
+        mat.normalScale.setScalar(source===m.wall?.25:.11)
+        mat.needsUpdate=true
+      }
+    }
+    if(o.name.startsWith('Acceso')){
+      const details=o.clone()
+      details.receiveShadow=true
+      group.add(details)
+    }
     else{
       const mesh=new T.InstancedMesh(o.geometry,o.material,17)
       for(let j=-8;j<=8;j++)mesh.setMatrixAt(j+8,matrix.makeTranslation(0,0,j*10).multiply(o.matrixWorld))
@@ -96,7 +124,7 @@ export function cockpit(){
     })
   }}
 }
-export function market(batch,st){
+export function market(batch,st,island){
   const variants=[['TAMALES','¡Pásele, güerita!','DE MOLE Y DE RAJAS',0xb23320],['ALEGRÍAS','¡Llévese dos!','DE AMARANTO',0x22746a],['CHICLES','¡Sí hay cambio!','DOS POR CINCO',0x9c3264],['AGÜITAS','¡Hay de horchata!','FRÍAS, FRÍAS',0x266ead]]
   const [title,quip,tag,col]=variants[st.index%4]
   const label=sign((g,w,h)=>{
@@ -108,10 +136,10 @@ export function market(batch,st){
   },512,240)
   const m=batch.m,b=(...a)=>batch.soft(...a)
   for(const z of [-64.7,-24.7,35.3,65.3]){
-    const x=5.19
+    const x=island?-5.19:5.19
     b(m.paint,col,x,1.61,z,.683,.69,1.38)
     b(m.rail,0xbbc3c5,x,1.966,z,.758,.045,1.48)
-    batch.face(label,0xffffff,x-.353,1.61,z,1.29,.6,-pi/2)
+    batch.face(label,0xffffff,x+(island?.353:-.353),1.61,z,1.29,.6,island?pi/2:-pi/2)
     for(const side of [-1,1]){
       batch.tube(m.matt,0x222222,x,1.264,z+side*.53,.298,.693,.298,0,0,pi/2)
       b(m.rail,0xbed4da,x+.28,2.39,z+.69*side,.034,.91,.034)
@@ -170,7 +198,7 @@ export function butaca(b,m,s,x,y,z,col,scale=1,age=1){
   return true
 }
 export function saloon(line,m,car){
-  const batch=new Batch(),left=new Batch(),right=new Batch(),len=lengthOf(line.id,car-1),rows=seatPlan(line.id,car-1),span=(len-1.26)/4
+  const batch=new Batch(),left=[new Batch(),new Batch()],right=[new Batch(),new Batch()],len=lengthOf(line.id,car-1),rows=seatPlan(line.id,car-1),span=(len-1.26)/4
   const b=(...args)=>batch.box(...args)
   b(m.floor,0x797570,0,1.054,0,2.68,.142,len)
   b(m.paint,0xf1ead5,0,3.36,0,2.67,.14,len)
@@ -202,7 +230,7 @@ export function saloon(line,m,car){
     for(let j=0;j<4;j++){
       const z=(j-1.5)*span+.21
       for(const half of [-1,1]){
-        const d=half===1?right:left,zc=z+.333*half
+        const d=(half===1?right:left)[s>0?0:1],zc=z+.333*half
         for(const [h,y] of [[.91,1.57],[.24,3.173]])d.box(m.metal,0xc4c9c7,s*1.268,y,zc,.07,h,.664)
         for(const v of [-1,1])d.box(m.metal,0xadb2af,s*1.268,2.54,zc+.286*v,.07,1.03,.092)
         d.box(m.matt,0x222629,s*1.218,2.2,z+.023*half,.04,2.18,.039)
@@ -242,10 +270,15 @@ export function saloon(line,m,car){
       }
     }
   }
-  const group=batch.finish(),l=left.finish(),r=right.finish()
-  group.add(l,r)
+  const group=batch.finish(),l=left.map(q=>q.finish()),r=right.map(q=>q.finish())
+  group.add(...l,...r)
   group.scale.x=2.5/2.67
   const light=new T.PointLight(classic?0xffdeac:fresh?0xe1f3ff:0xfff3dc,classic?3.4:4.45,7,1.7)
   light.position.set(0,3,-.7);group.add(light)
-  return {group,doors(q){l.position.z=-.625*q;r.position.z=.625*q}}
+  return {group,doors(q,island){
+    for(let i=0;i<2;i++){
+      l[i].position.z=(island?1:0)===i?-.625*q:0
+      r[i].position.z=-l[i].position.z
+    }
+  }}
 }

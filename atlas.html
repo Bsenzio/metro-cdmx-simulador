@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es-MX">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#112922">
+<title>Atlas de andenes · Metro Ciudad de México</title>
+<style>
+@font-face{font-family:Barlow;src:url(assets/titulo.woff2);font-weight:800;font-display:swap}
+@font-face{font-family:Manrope;src:url(assets/texto.woff2);font-weight:200 800;font-display:swap}
+*{box-sizing:border-box}
+:root{--ink:#112922;--paper:#fbf4e1;--gold:#ffcb52;--line:#fc5895;color:var(--ink);background:var(--paper);font:600 16px Manrope,Arial,sans-serif}
+body,h1,h2,h3,p,figure{margin:0}
+.wrap{width:min(1440px,92%);margin:auto}
+header{background:var(--ink);color:var(--paper);padding:25px 0 32px;border-top:9px solid var(--line)}
+a{color:inherit;text-underline-offset:3px}
+.top,.heading,nav,.links{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.top,.heading{justify-content:space-between}
+.top{color:var(--gold);font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.09em}
+.top a{letter-spacing:0}
+h1,h2,h3,.go,button,.badge{font-family:Barlow,Arial,sans-serif;font-weight:800;line-height:1.04}
+h1{font-size:clamp(54px,7vw,105px);margin:22px 0 8px;text-transform:uppercase}
+header p{max-width:880px;line-height:1.54;color:#dbebe0;font-weight:500;font-size:clamp(15px,1.23vw,19px)}
+nav{margin-top:24px;gap:9px}
+button,.badge{display:grid;place-items:center;width:42px;height:42px;font-size:25px;border:0;color:var(--ink);background:var(--c);border-radius:5px}
+button{cursor:pointer}
+button[aria-pressed="true"]{box-shadow:0 0 0 2px var(--ink),0 0 0 4px var(--paper)}
+input{margin-left:auto;min-width:200px;background:#fff9ed;border:none;font:inherit;padding:11px 20px;border-radius:6px}
+.heading{border-bottom:2px solid;margin:30px 0 19px;padding-bottom:13px}
+h2{font-size:clamp(31px,3.7vw,55px)}
+#count{font-size:14px}
+#list{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px}
+article{position:relative;display:flex;flex-direction:column;background:#fffdf4;border:1px solid #17352c42;border-radius:8px;overflow:hidden}
+figure{background:var(--ink)}
+img{width:100%;aspect-ratio:16/9;display:block;object-fit:cover}
+.body{display:flex;flex-direction:column;padding:18px;flex:1;border-top:6px solid var(--c)}
+strong{font-size:12px;text-transform:uppercase;letter-spacing:.08em;opacity:.84}
+h3{font-size:clamp(27px,2.15vw,39px);margin:6px 0 9px}
+.body p{font-size:15px;font-weight:500;line-height:1.47;margin-bottom:18px}
+.links{margin-top:auto;border-top:1px solid #cfd4cc;padding:15px 0 0;font-size:13px;font-weight:800;gap:9px 14px}
+.go{margin-top:18px;display:flex;justify-content:space-between;font-size:21px;background:var(--ink);color:var(--paper);text-decoration:none;padding:11px 14px;border-radius:4px}
+.go:hover{background:#225348}
+footer{margin-top:48px;padding:28px 0;background:var(--ink);color:var(--paper);line-height:1.6;font-size:14px}
+footer p{max-width:1020px}
+footer a{color:var(--gold)}
+@media(max-width:1020px){#list{grid-template-columns:repeat(2,minmax(0,1fr))}input{margin-left:0}}
+@media(max-width:655px){#list{grid-template-columns:1fr}input{width:100%}nav{gap:11px}.top{font-size:11px}}
+</style>
+<header><div class="wrap">
+<div class="top"><span>Metro Ciudad de México &nbsp; / &nbsp; Simulador independiente</span><a href="https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.4.0/Metro-Red-Blender.zip">Descargar en Blender ↓</a></div>
+<h1>Atlas de andenes</h1>
+<p>Compara las capturas del juego con fotos reales y recorridos en video. Esta ampliación reúne las 171 paradas que se suman a la Línea 2. Cada transbordo tiene una ficha por línea.</p>
+<nav aria-label="Elegir línea"><input type="search" id="q" placeholder="Buscar en las 11 líneas" aria-label="Buscar estación"></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><h2 id="heading"></h2><span id="count" role="status"></span></div>
+<section id="list" aria-label="Estaciones"></section></main>
+<footer><div class="wrap"><p>Las imágenes de las tarjetas son capturas del simulador. Cada enlace de foto indica qué zona se documentó. En 55 paradas se infirió el andén a partir del acceso, del exterior, del vestíbulo o de una conexión. Las terminales y los transbordos están simplificados. Los videos de línea abren al inicio, salvo la Línea 8, con capítulos por estación. Las fotos y grabaciones se consultan en sus sitios de origen. <a href="https://github.com/Bsenzio/metro-cdmx-simulador/blob/main/REFERENCIAS.md">Fuentes y método ↗</a></p></div></footer>
+<script type="module">
+import {arquitectura} from './datos/arquitectura.js'
+import {visuales} from './datos/visuales.js'
+const game='./'
+const shot=(id,i)=>'assets/red/'+id+'/'+String(i).padStart(2,'0')+'.webp'
+const colors={"1":"#FC5895","3":"#AF9E22","4":"#78C6B9","5":"#F7D529","6":"#E3342C","7":"#F47B26","8":"#119C63","9":"#84463C","12":"#C8A646","A":"#B24AA8","B":"#229971"}
+const lines=["1","3","4","5","6","7","8","9","A","B","12"]
+const $=id=>document.getElementById(id),q=$('q')
+let current=lines.includes(location.hash.slice(1))?location.hash.slice(1):'1'
+for(const id of lines){
+ const button=document.createElement('button')
+ button.textContent=id
+ button.style.setProperty('--c',colors[id])
+ button.style.color=['1','3','4','5','7','12'].includes(id)?'#101e1c':'#fff'
+ button.setAttribute('aria-label','Línea '+id)
+ button.onclick=()=>{current=id;q.value='';location.hash=id;paint()}
+ q.before(button)
+}
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+const link=(url,label)=>'<a href="'+url+'" target="_blank" rel="noopener noreferrer">'+label+' ↗</a>'
+function paint(){
+ const search=norm(q.value.trim()),line=arquitectura[current]
+ document.documentElement.style.setProperty('--line',colors[current])
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',String(!search&&b.textContent===current)))
+ $('heading').textContent=search?'Resultados de la búsqueda':'Línea '+current+' · '+line[0].nombre+' — '+line.at(-1).nombre
+ const cards=[]
+ for(const id of search?lines:[current]){
+  arquitectura[id].forEach(({nombre,isla},i)=>{
+   if(!norm(nombre).includes(search))return
+   const ref=visuales[id][i],name=nombre.replaceAll('/',' / ')
+   cards.push('<article style="--c:'+colors[id]+'"><figure><img loading="lazy" alt="Andén de '+name+' en el juego" src="'+shot(id,i)+'"></figure><div class="body"><strong>Línea '+id+' &nbsp; / &nbsp; '+String(i+1).padStart(2,'0')+(isla?' &nbsp; · &nbsp; Andén central':'')+'</strong><h3>'+name+'</h3><p>'+ref.nota+'.</p><div class="links">'+link(ref.foto,'Foto · '+ref.vista)+link(ref.video,id==='8'?'Capítulo':'Recorrido')+(ref.local?link(ref.local,'Video local'):'')+'</div><a class="go" href="'+game+'?linea='+id+'&estacion='+encodeURIComponent(nombre)+'">Conducir desde aquí <span>→</span></a></div></article>')
+  })
+ }
+ $('list').innerHTML=cards.join('')
+ $('count').textContent=cards.length===1?'1 parada':cards.length+' paradas'
+}
+q.oninput=paint
+onhashchange=()=>{if(lines.includes(location.hash.slice(1))){current=location.hash.slice(1);q.value='';paint()}}
+paint()
+</script>
+</html>

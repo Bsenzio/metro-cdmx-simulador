@@ -86,8 +86,8 @@ export function wayside(track,start,m,windows,night){
   let portal=false
   function run(d){
     const f=track.frame(d)
-    function put(type,mat,color,x,y,w,h,l,rx=0,rz=0){
-      batch[type](mat,color,f.x+f.c*x,f.y+y,f.z-f.h*x,w,h,l,f.pitch+rx,f.yaw,rz)
+    function put(type,mat,color,x,y,w,h,l,rx=0,rz=0,yaw=0){
+      batch[type](mat,color,f.x+f.c*x,f.y+y,f.z-f.h*x,w,h,l,f.pitch+rx,f.yaw+yaw,rz)
     }
     return {f,b:(...a)=>put('box',...a),o:(...a)=>put('ball',...a),c:(...a)=>put('tube',...a),
       face:(mat,color,x,y,w,h,yaw=0,rx=0)=>batch.face(mat,color,f.x+f.c*x,f.y+y,f.z-f.h*x,w,h,f.yaw+yaw,rx)}
@@ -97,27 +97,30 @@ export function wayside(track,start,m,windows,night){
     const p=q+1.5,{b,face}=run(p),{platform,tunnel}=track.area(p)
     const light=platform?1:tunnel?.53:1
     const len=Math.max(2.8,Math.min(4.4,Math.hypot(...track.point(q+3).map((x,i)=>x-track.point(q)[i]))))+.09
-    b(m.gravel,colorScale(0x948886,light),-2,-.38,8.42,.44,len+.18)
-    b(m.worn,0x393734,-2,-.14,.45,.09,len)
-    for(const x of [0,-4]){
+    const other=track.other(p),mid=other/2,extra=-other-4
+    b(m.gravel,colorScale(0x948886,light),mid,-.38,8.42+extra,.44,len+.18)
+    b(m.worn,0x393734,mid,-.14,.45,.09,len)
+    for(const x of [0,other]){
+      const yaw=x===0?0:track.otherYaw(p)
+      const rail=(...args)=>b(...args,len/Math.cos(yaw),0,0,yaw)
       for(const side of [-1,1]){
-        b(m.metal,0x665048,x+side*.72,.022,.13,.18,len)
-        b(m.rail,0xdddbcf,x+side*.72,.113,.093,.057,len)
+        rail(m.metal,0x665048,x+side*.72,.022,.13,.18)
+        rail(m.rail,0xdddbcf,x+side*.72,.113,.093,.057)
         if(!ferro){
-          b(m.metal,0x988277,x+side*1.016,.035,.29,.15,len)
-          b(m.rail,0x9f9691,x+side*1.016,.125,.27,.04,len)
-          b(m.paint,0xab9f8c,x+side*1.321,.295,.075,.11,len)
+          rail(m.metal,0x988277,x+side*1.016,.035,.29,.15)
+          rail(m.rail,0x9f9691,x+side*1.016,.125,.27,.04)
+          rail(m.paint,0xab9f8c,x+side*1.321,.295,.075,.11)
         }
       }
     }
     if(!tunnel&&track.point(p)[1]<-.8){
-      for(const side of [-1,1])b(m.wall,0x817d73,-2+side*4.56,1.63,.47,5.1,len+.25)
+      for(const side of [-1,1])b(m.wall,0x817d73,mid+side*(4.56+extra/2),1.63,.47,5.1,len+.25)
     }
     if(!platform&&tunnel){
-      b(m.wall,0x6c6963,-2,5.03,9,.44,len+.25)
-      b(m.metal,0x373330,-2,4.73,1.1,.18,len+.1)
+      b(m.wall,0x6c6963,mid,5.03,9+extra,.44,len+.25)
+      b(m.metal,0x373330,mid,4.73,1.1,.18,len+.1)
       for(const side of [-1,1]){
-        const wall=-2+side*4.32
+        const wall=mid+side*(4.32+extra/2)
         b(m.wall,0x8f8378,wall,2.29,.48,5.64,len+.25)
         b(m.worn,0x685e5b,wall-side*.3,.25,.8,.54,len+.12)
         b(m.wall,0x615d55,wall-side*.36,4.42,1.36,.37,len+.14,0,-side*pi/4)
@@ -133,15 +136,15 @@ export function wayside(track,start,m,windows,night){
         }
       }
       if(q%12===0){
-        b(m.metal,0x4a463d,-2,4.69,7.7,.23,.24)
+        b(m.metal,0x4a463d,mid,4.69,7.7+extra,.23,.24)
         if(rand()>.65)b(m.metal,0x847c73,1.82,1.88,.37,1.04,.78)
       }
     }else if(!tunnel){
       portal=true
-      b(m.worn,0x7e7b77,-2,-.84,9.7,.66,len+.23)
+      b(m.worn,0x7e7b77,mid,-.84,9.7+extra,.66,len+.23)
       if(!platform){
         for(const side of [-1,1]){
-          const x=-2+4.26*side
+          const x=mid+(4.26+extra/2)*side
           b(m.wall,0xb3b2ad,x,.27,.36,1.42,len+.14)
           b(m.rail,0xbabec0,x,1.37,.07,.083,len+.13)
           b(m.metal,0x999a98,x,1.2,.08,.55,.08)
@@ -152,17 +155,17 @@ export function wayside(track,start,m,windows,night){
           }
         }
         if(ferro){
-          if(q%24===0)b(m.metal,0x596468,-2,5.63,8.6,.18,.16)
-          for(const x of [0,-4])b(m.paint,0x51382a,x,4.43,.027,.035,len+.07)
+          if(q%24===0)b(m.metal,0x596468,mid,5.63,8.6+extra,.18,.16)
+          for(const x of [0,other])b(m.paint,0x51382a,x,4.43,.027,.035,len+.07,0,0,x===0?0:track.otherYaw(p))
         }
       }
-      if(q%12===0)b(m.wall,0xacaba8,-2,-6.5,2.7,11,2)
+      if(q%12===0)b(m.wall,0xacaba8,mid,-6.5,2.7,11,2)
     }
   }
   for(let j=0;j<64;j++){
     const p=start+j*.75+.375
     const {b}=run(p)
-    for(const x of [0,-4]){
+    for(const x of [0,track.other(p)]){
       b(m.matt,rand()>.72?0x6c6560:0x5c554d,x,-.075,2.66,.16,.26)
       if(j%2===0)for(const side of [-1,1]){
         b(m.metal,0x7a604d,x+side*.72,.024,.35,.1,.18)
@@ -194,7 +197,7 @@ export function wayside(track,start,m,windows,night){
       }
       for(let j=0;j<7;j++){
         const {f,b}=run(start+(j+.14+rand()*.72)*48/7)
-        const x=-2+side*(track.sim.line.id==='2'?14.88+rand()*.73:12+rand()*5.1)
+        const x=(side===-1?track.other(start+j*48/7)+2:-2)+side*(track.sim.line.id==='2'?14.88+rand()*.73:12+rand()*5.1)
         tree(batch,m,new T.Vector3(f.x+f.c*x,-.42,f.z-f.h*x),rand)
         b(m.worn,0x777570,-2+10*side,-f.y-.6,12,.45,17)
       }

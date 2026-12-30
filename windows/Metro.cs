@@ -50,6 +50,8 @@ public sealed class Metro : Form {
                 Uri target;
                 if(Uri.TryCreate(e.Uri,UriKind.Absolute,out target)&&target.Scheme=="https"&&
                     (target.Host=="www.paypal.com"||target.Host=="github.com"||target.Host=="datos.cdmx.gob.mx"||
+                    target.Host=="commons.wikimedia.org"||target.Host=="www.youtube.com"||
+                    (target.Host=="bsenzio.github.io"&&target.AbsolutePath=="/metro-cdmx-simulador/atlas.html")||
                     target.Host=="es.wikipedia.org"||target.Host=="metro.cdmx.gob.mx"||target.Host=="mexicocity.cdmx.gob.mx"))
                     Process.Start(new ProcessStartInfo(target.AbsoluteUri){UseShellExecute=true});
             };

@@ -54,10 +54,10 @@ export function help(){
 }
 export function credits(){
   popup('Datos y créditos',`
-    <p><strong>Metro CDMX · Versión 0.3.1</strong><br>Simulador independiente de entretenimiento. Las noticias de TV Andén son sátira. La operación del juego es ficticia y no representa el estado actual del servicio.</p>
+    <p><strong>Metro CDMX · Versión 0.4.0</strong><br>Simulador independiente de entretenimiento. Las noticias de TV Andén son sátira. La operación del juego es ficticia y no representa el estado actual del servicio.</p>
     <p>La red utiliza <a href="https://datos.cdmx.gob.mx/dataset/lineas-y-estaciones-del-metro" target="_blank" rel="noopener">cartografía de la CDMX</a> y tiempos de llegada del <a href="https://datos.cdmx.gob.mx/dataset/gtfs" target="_blank" rel="noopener">GTFS de SEMOVI</a>. La <a href="https://datos.cdmx.gob.mx/dataset/afluencia-diaria-del-metro-cdmx" target="_blank" rel="noopener">afluencia diaria</a> se promedia por estación en días hábiles con accesos durante 2025.</p>
     <p>Las horas pico, transbordos, destinos, maniobras y señales se simulan. Los andenes, trenes y alrededores se construyen en 3D por procedimientos. Las figuras visibles representan una muestra de pasajeros.</p>
-    <p>Pictogramas propios del juego. El emblema del Metro identifica la red representada. Proyecto independiente sin afiliación al STC. Módulos de Línea 2 y cabina en Blender. Motor Three.js. Texturas PBR de Poly Haven. Pasajeros de Mint, adaptados en Blender. Tipografías Manrope, Barlow Condensed y JetBrains Mono. Portada ilustrativa generada con IA.</p>
+    <p>Pictogramas propios del juego. El emblema del Metro identifica la red representada. Proyecto independiente sin afiliación al STC. Andenes de las 12 líneas y cabina en Blender. El álbum enlaza las referencias visuales. Motor Three.js. Texturas PBR de Poly Haven. Pasajeros de Mint, adaptados en Blender. Tipografías Manrope, Barlow Condensed y JetBrains Mono. Portada ilustrativa generada con IA.</p>
     <a href="https://github.com/Bsenzio/metro-cdmx-simulador" target="_blank" rel="noopener">Código, fuentes y licencias ↗</a>`)
 }
 const short=s=>s.split('/')[0]
