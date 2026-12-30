@@ -119,6 +119,21 @@
 </section>
 <div id="loading" hidden><img src="assets/metro.svg" alt="" width="66"><h2>Preparando el tren</h2><p id="loadingName"></p><div></div></div>
 <dialog id="modal"><div id="dialogBody"></div></dialog>
+<script>
+  // El botón ya se ve mientras el navegador descarga los módulos del juego.
+  const centralButton = document.getElementById('dispatch')
+  centralButton.addEventListener('click', function () {
+    if (this.onclick) return
+    const label = this.textContent
+    this.disabled = true
+    this.textContent = 'Abriendo…'
+    document.addEventListener('DOMContentLoaded', () => {
+      this.disabled = false
+      this.textContent = label
+      if (this.onclick) this.click()
+    }, { once: true })
+  }, { once: true })
+</script>
 <script type="module" src="src/main.js?v=412"></script>
 </body>
 </html>
