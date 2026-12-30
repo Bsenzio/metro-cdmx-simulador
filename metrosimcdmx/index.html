@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Metro Ciudad de México | Simulador 3D</title>
+<meta name="theme-color" content="#051933">
+<meta name="description" content="Conduce el Metro de la Ciudad de México desde tu navegador, celular o PC. Doce líneas, nueve cámaras y toda la ciudad a bordo.">
+<meta property="og:image" content="../assets/portada-mexa.png">
+<link rel="icon" href="../assets/metro.svg">
+<link rel="stylesheet" href="portada.css">
+</head>
+<body>
+<header><a href="./" class="logo"><img alt="" src="../assets/metro.svg" width="42" height="42">METRO CDMX</a><nav aria-label="Idioma"><button lang="es">ES</button><button lang="en">EN</button><button lang="ja">日本語</button></nav></header>
+<main>
+<section class="hero">
+  <img class="poster" src="../assets/portada-mexa.png" alt="Metro Ciudad de México">
+  <div class="intro"><div class="kicker" data-i="eyebrow">SIMULADOR 3D INDEPENDIENTE</div>
+    <h1 data-i="title">¡Vámonos,<br> mi gente!</h1>
+    <p data-i="intro">Abre las puertas en Cuatro Caminos. Lleva el tren hasta Tasqueña y clava la parada en cada andén.</p>
+    <a class="main" id="jugar" href="../"><span data-i="play">Jugar en línea</span> <span>▶</span></a>
+    <a class="download" href="https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.3.0/Metro-CDMX-Windows-x64.zip"><span data-i="download">Descargar para Windows</span><span>↓</span></a>
+    <small data-i="details">PC y celular con WebGL 2 · Juego en español</small>
+  </div>
+</section>
+<div class="line" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+<section class="copy">
+  <div><div class="kicker">01 &nbsp; / &nbsp; <span data-i="ride">EL RECORRIDO</span></div><h2 data-i="next">Próxima estación,<br>Bellas Artes</h2></div>
+  <p data-i="route">Elige entre 12 líneas y 195 estaciones, contando los transbordos por línea. Prueba las nueve cámaras, regula doce trenes en Control Central o abre el álbum con las historias de cada estación.</p>
+</section>
+<section class="media">
+  <figure><video controls playsinline preload="none" poster="../capturas/anden.jpg" src="Trailer.mp4" aria-label="Trailer"><track kind="captions" srclang="es" label="Español" src="metrito.vtt"></video><figcaption data-i="trailer">Tráiler · Mi Metrito, Ciudad Mex</figcaption></figure>
+  <figure><video controls playsinline preload="none" poster="vagon.jpg" src="Short.mp4" aria-label="Short"><track kind="captions" srclang="es" label="Español" src="metrito.vtt"></video><figcaption data-i="short">Versión vertical</figcaption></figure>
+</section>
+<section class="copy guide">
+  <div><div class="kicker">02 &nbsp; / &nbsp; <span data-i="keys">LOS MANDOS</span></div><h2 data-i="lesson">Tu primer viaje</h2></div>
+  <div><p data-i="instructions">Elige Automática para viajar de pasajero. En Cabina, abre y cierra con E. En verde confirma con Q. W aumenta tracción, S frena y N pone la palanca en neutro. Cambia de vista con C. En celular usa los botones en pantalla.</p>
+  <p class="note" data-i="zip">Para Windows x64, extrae el ZIP completo y abre MetroCDMX.exe. Usa Microsoft Edge WebView2. La aplicación no tiene firma digital.</p></div>
+</section>
+</main>
+<footer><span data-i="indie">Proyecto independiente sin afiliación al STC · Música creada con Suno</span><a href="https://github.com/Bsenzio/metro-cdmx-simulador">GitHub ↗</a></footer>
+<script src="idioma.js"></script>
+</body></html>

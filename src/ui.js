@@ -1,4 +1,5 @@
 import {red,levelNames,clock,km,pad,transfers} from './model.js'
+import {pictogram} from './simbolos.js'
 const glyphs={
   settings:'M3 6h5m4 0h9M3 12h10m4 0h4M3 18h6m4 0h8M8 4h4v4H8zM13 10h4v4h-4zM9 16h4v4H9z',
   horn:'m3 10 6 0 8-5v14l-8-5H3zM6 14l1 6h3l-1-6m11-5q3 3 0 6',
@@ -46,17 +47,17 @@ export function help(){
   <p><b>1. Atiende el andén.</b> Pulsa E para abrir y de nuevo tras el intercambio para cerrar. En modo Cabina espera la señal verde y confirma con Q.</p>
   <p><b>2. Conduce.</b> En modo Cabina, cada toque de W sube un punto y S baja uno. Usa P1 a P5 para tracción, N para rodar por inercia y B1 a B7 para frenar. También puedes arrastrar la palanca. El ajuste queda fijo hasta que lo cambies.</p>
   <p><b>3. Continúa hasta el destino.</b> Vigila la velocidad objetivo y frena antes de la marca. Detente a ±1.5 m. Si te pasas, corrige con Q cuando el tren se detenga. Tras una frenada de emergencia, espera a detenerte y pulsa N para rearmar. Cierra puertas en la última estación para terminar.</p><p><b>Otros modos.</b> En Asistida mantén W o S, suelta para rodar y detente a 3 m. Automática se ocupa de todo el ciclo.</p>
-  <div class="keylist">${[['W / ↑','Tracción'],['S / ↓','Freno'],['E','Puertas'],['Espacio','Emergencia'],['N','Neutro / rearmar'],['Q','Confirmar salida'],['H','Bocina'],['C','Cámara'],['A','Automático'],['T','Tiempo ×1 a ×8'],['Esc','Pausa'],['M','Itinerario'],['F','Pantalla completa']].map(([k,v])=>'<span><kbd>'+k+'</kbd>'+v+'</span>').join('')}</div>
-  <p>En pantalla táctil usa los botones de conducción. Arrastra sobre la escena para mover la vista.</p>
+  <div class="keylist">${[['W / ↑','Tracción'],['S / ↓','Freno'],['E','Puertas'],['Espacio','Emergencia'],['N','Neutro / rearmar'],['Q','Confirmar salida'],['H','Bocina'],['C','Siguiente vista'],['V','Elegir cámaras'],['J / K','Cambiar carro'],['I','Mostrar u ocultar indicadores'],['A','Automático'],['T','Tiempo ×1 a ×8'],['Esc','Pausa'],['M','Itinerario'],['F','Pantalla completa']].map(([k,v])=>'<span><kbd>'+k+'</kbd>'+v+'</span>').join('')}</div>
+  <p>En pantalla táctil usa los botones de conducción. Arrastra sobre la escena para mover la vista. Abre el menú de cámaras para elegir cuáles se alternan con C, ver otro carro o quitar los indicadores. Tercera persona permite girar y acercarte con la rueda. Entre estaciones la cámara fija sigue la vía hasta el siguiente andén.</p>
   <button class="primary" id="understood">Entendido</button>`)
   $('understood').onclick=()=>$('modal').close()
 }
 export function credits(){
   popup('Datos y créditos',`
-    <p><strong>Metro CDMX · Versión 0.2</strong><br>Simulador independiente de entretenimiento. La operación del juego es ficticia y no representa el estado actual del servicio.</p>
+    <p><strong>Metro CDMX · Versión 0.3</strong><br>Simulador independiente de entretenimiento. Las noticias de TV Andén son sátira. La operación del juego es ficticia y no representa el estado actual del servicio.</p>
     <p>La red utiliza <a href="https://datos.cdmx.gob.mx/dataset/lineas-y-estaciones-del-metro" target="_blank" rel="noopener">cartografía de la CDMX</a> y tiempos de llegada del <a href="https://datos.cdmx.gob.mx/dataset/gtfs" target="_blank" rel="noopener">GTFS de SEMOVI</a>. La <a href="https://datos.cdmx.gob.mx/dataset/afluencia-diaria-del-metro-cdmx" target="_blank" rel="noopener">afluencia diaria</a> se promedia por estación en días hábiles con accesos durante 2025.</p>
     <p>Las horas pico, transbordos, destinos, maniobras y señales se simulan. Los andenes, trenes y alrededores se construyen en 3D por procedimientos. Las figuras visibles representan una muestra de pasajeros.</p>
-    <p>Motor Three.js. Texturas PBR de Poly Haven. Pasajeros de Mint, adaptados en Blender. Tipografías Manrope, Barlow Condensed y JetBrains Mono. Portada ilustrativa generada con IA.</p>
+    <p>Pictogramas propios del juego. El emblema del Metro identifica la red representada. Proyecto independiente sin afiliación al STC. Módulos de Línea 2 y cabina en Blender. Motor Three.js. Texturas PBR de Poly Haven. Pasajeros de Mint, adaptados en Blender. Tipografías Manrope, Barlow Condensed y JetBrains Mono. Portada ilustrativa generada con IA.</p>
     <a href="https://github.com/Bsenzio/metro-cdmx-simulador" target="_blank" rel="noopener">Código, fuentes y licencias ↗</a>`)
 }
 const short=s=>s.split('/')[0]
@@ -83,7 +84,7 @@ export function mapDialog(line,choose){
     $('plan').querySelectorAll('g').forEach(g=>g.onclick=()=>render(red.find(r=>r.id===g.dataset.route)))
     $('mapTitle').textContent='Línea '+l.id+' · '+l.stations.length+' estaciones'
     $('mapList').style.setProperty('--line',l.color)
-    $('mapList').innerHTML=l.stations.map(st=>`<button class="tripRow"><span>${st.n}<small>${levelNames[st.h]}${transfers(st.n).length>1?' · '+transfers(st.n).map(t=>'L'+t).join(' '):''}</small></span><time>${km(st.s)}</time></button>`).join('')
+    $('mapList').innerHTML=l.stations.map(st=>`<button class="tripRow">${pictogram(st,l)}<span>${st.n}<small>${levelNames[st.h]}${transfers(st.n).length>1?' · '+transfers(st.n).map(t=>'L'+t).join(' '):''}</small></span><time>${km(st.s)}</time></button>`).join('')
     $('mapList').scrollTop=0
     const rows=$('mapList').querySelectorAll('button')
     function mark(i){
@@ -100,7 +101,7 @@ export function mapDialog(line,choose){
 }
 export function trip(s){
   popup('Itinerario',`<div class="minor"><b>L${s.line.id}</b>${km(s.route.at(-1).at)} · ${s.route.length} estaciones · Hora programada</div>
-  <div class="mapList">${s.route.map((st,i)=>`<div class="tripRow ${i===s.i?'now':''}"><span>${st.n}<small>${levelNames[st.h]}${st.links.length?' · Transbordo '+st.links.map(l=>'L'+l).join(' '):''}</small></span><time>${clock(s.start+st.due)}</time></div>`).join('')}</div><button class="primary" id="resume">Continuar</button>`)
+  <div class="mapList">${s.route.map((st,i)=>`<div class="tripRow ${i===s.i?'now':''}">${pictogram(st,s.line)}<span>${st.n}<small>${levelNames[st.h]}${st.links.length?' · Transbordo '+st.links.map(l=>'L'+l).join(' '):''}</small></span><time>${clock(s.start+st.due)}</time></div>`).join('')}</div><button class="primary" id="resume">Continuar</button>`)
   $('modal').querySelector('.now')?.scrollIntoView({block:'nearest'})
   $('resume').onclick=()=>$('modal').close()
 }

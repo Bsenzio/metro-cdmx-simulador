@@ -1,0 +1,11 @@
+METRO CIUDAD DE MÉXICO   ★   WINDOWS x64
+Simulador independiente para entretenimiento
+
+Extrae la carpeta completa y abre MetroCDMX.exe. El programa usa Microsoft Edge WebView2 Runtime, .NET Framework 4.6.2 o superior y aceleración WebGL 2. La aplicación no está firmada digitalmente. La simulación funciona sin conexión. El navegador abre los enlaces externos y PayPal por separado.
+
+Para probarlo elige la línea 2, selecciona Bellas Artes y Allende y usa Automática. Pulsa C para cambiar de cámara, V para elegirlas, J y K para cambiar de carro e I para ocultar los indicadores. Abre Cómo jugar para los mandos manuales.
+
+Los datos de la partida se guardan localmente en el perfil de WebView2 de MetroCDMX. Consulta README.md y FUENTES.md para conocer la procedencia de materiales y modelos y las limitaciones del simulador.
+
+Microsoft distribuye el entorno de ejecución de WebView2 en
+https://developer.microsoft.com/microsoft-edge/webview2/

@@ -1,10 +1,20 @@
-# Metro CDMX
+# Metro Ciudad de México
 
-[**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
+[Presentación en tres idiomas y videos](https://bsenzio.github.io/metro-cdmx-simulador/metrosimcdmx/) · [Windows x64](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.3.0/Metro-CDMX-Windows-x64.zip) · [**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
 
 Conduce en las 12 líneas de la red. Elige dos estaciones de la misma línea, el sentido y la hora. Tu objetivo es dejar a cada pasajero en su destino, respetar los límites y frenar junto a la marca del andén.
 
 ![Vista de andén dentro del simulador](capturas/anden.jpg)
+
+## Dos modos y un álbum
+
+- **Conducir** permite elegir estaciones, hora y línea. La carga a bordo se compara con las plazas del tren. El menú de pausa muestra carros, longitud, asientos y aforo. Para ahorrar memoria se dibuja una muestra de la gente de pie. Las poses de los viajeros sentados se adaptan a las filas de butacas.
+- **Control Central** combina la línea seleccionada y otras dos. Regula doce trenes, atiende avisos y decide dónde retener un tren o cuándo autorizar su salida. Un turno dura 112 segundos. Tienes 22 segundos por incidente. Dos avisos vencidos provocan el cierre anticipado del turno. La rueda de prensa y los operadores son personajes ficticios ilustrados. La simulación está acelerada y simplificada para jugar.
+- **Historias** reúne 163 notas con enlaces de lectura, las fechas de inauguración por línea y 24 postales individuales de la Línea 2. También puedes abrir la ficha de la estación desde la pausa.
+
+## La bocina del vendedor
+
+En **Voz y avisos** se puede elegir un audio propio para la bocina del vendedor. Se escucha un máximo de ocho segundos cuando sube y se detiene al anunciar la estación. El archivo sólo se usa en esa sesión. Si se deja en blanco, el vendedor pregona sus productos con las voces del sistema. Sube al carro 1 al comienzo del recorrido y vuelve a aparecer cada cuatro paradas, en otro carro, si queda cupo.
 
 ## Primer viaje
 
@@ -27,7 +37,9 @@ Prueba **Línea 2 · Bellas Artes → Allende · 08:00**. Es un tramo corto. Si 
 | Salida | Q | Confirma la señal o corrige una parada rebasada |
 | Bocina | H | Hace sonar el aviso |
 | Automático | A | Alterna la conducción automática y la intervención manual |
-| Cámara | C | Cambia entre cabina, andén, exterior y vía libre |
+| Cámara | C y V | Cambia a la siguiente vista o elige las cámaras activas |
+| Carro | J y K | Recorre los vagones en vista interior, lateral o de tercera persona |
+| Indicadores | I | Oculta o restaura el tablero superpuesto |
 | Itinerario | M | Consulta horarios y correspondencias |
 | Reloj | T | Alterna entre 1×, 2×, 4× y 8× |
 | Pantalla y pausa | F / Esc o P | Pantalla completa y menú de pausa |
@@ -36,11 +48,23 @@ El modo **Asistida** usa W y S sostenidas, con frenado de aproximación y una to
 
 Cada llegada vale hasta 100 puntos. Se reparten 40 por puntualidad, 35 por precisión y 25 por conducción. Las intervenciones de seguridad restan puntos. La mejor marca se guarda en el navegador para cada línea, tramo y hora.
 
+## Novedades de la versión 0.3
+
+![Interior de vagón](capturas/vagon.jpg)
+
+Las nueve vistas incluyen cabina, andén, exterior, vía libre, vagón, ventanilla, andén lateral, estación y tercera persona. Para girar la cámara orbital, arrastra la escena. Usa la rueda o los botones para ajustar el zoom. En el menú de cámaras puedes desmarcar vistas del ciclo. La cámara fija sigue al tren fuera de la estación.
+
+- La Línea 2 tiene módulos específicos de Blender, tráfico de superficie, vendedores y caminantes. La distribución de los trenes clásicos, mixtos y modernos es una elección visual. Los acabados y recorridos no son réplicas milimétricas.
+- Los 163 nombres de estación tienen pictogramas propios. Elige fecha y clima en el menú. En automático se simula la temporada mediante la fecha, sin consultar el pronóstico. La lluvia en tramos abiertos reduce la tracción y el frenado de servicio.
+- Los avisos dan preferencia a una voz femenina mexicana si el dispositivo dispone de ella. En **Voz y avisos** puedes elegir grabaciones locales para esta sesión, incluyendo un tono llamado `aviso.mp3` y archivos por estación. Puedes desactivar los pregones, las conversaciones y la sátira de TV Andén en la portada o al pausar.
+- Para Windows extrae todo el ZIP y abre `MetroCDMX.exe`. Usa el [entorno WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) de Windows x64 y .NET Framework 4.6.2 o posterior. El ejecutable no está firmado. Para recompilar, ejecuta `windows/armar.ps1` en PowerShell desde la raíz del proyecto.
+- En el celular juega en el navegador con calidad Ligera. No se necesita instalar nada. La presentación se ofrece en español, inglés y japonés. El juego se opera en español.
+
 ## Alcance
 
-- **Red** con 195 estaciones contadas por línea y 183 tramos recorribles en ambos sentidos. Los transbordos aparecen en las señales y afectan al flujo de personas. Cada turno recorre una sola línea.
+- **Red** con 195 estaciones contadas por línea y 183 tramos recorribles en ambos sentidos. Los transbordos aparecen en las señales y afectan al flujo de personas. Cada recorrido en cabina sigue una sola línea.
 - **Tiempos** estimados a partir del GTFS estático. Las distancias se obtienen proyectando las estaciones sobre la cartografía de la red. El trazado se suaviza y se endereza en los andenes.
-- **Pasajeros** calculados con promedios de accesos de 2025. Las curvas horarias, el sentido, los transbordos y los destinos son estimaciones del juego. Se representa una muestra de hasta 178 personas por andén para limitar el costo de dibujo.
+- **Pasajeros** calculados con promedios de accesos de 2025. Las curvas horarias, el sentido, los transbordos y los destinos son estimaciones del juego. Se representa una muestra de hasta 178 viajeros en intercambio por andén, además de transeúntes y vendedores para limitar el costo de dibujo.
 - **Mundo 3D** con trenes, estaciones, túneles, vías y calles de generación procedural. La arquitectura y los mandos son interpretaciones de juego. Las obras, las incidencias actuales y los procedimientos reales de operación quedan fuera del modelo.
 - **Calidad alta** con materiales PBR, mapas normales, sombras, reflejos y un rebote difuso aproximado en espacio de pantalla, nubes volumétricas, partículas y bloom. La información que queda fuera de cámara puede desaparecer de los reflejos. **Ligera** reduce el costo de dibujo y desactiva el posprocesado avanzado.
 - **Audio** sintetizado en el navegador. La voz de los avisos depende de las voces disponibles en el sistema.

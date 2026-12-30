@@ -1,0 +1,1586 @@
+{
+ "commands": [
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil0",
+    "offset": -225
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     46,
+     410
+    ],
+    "through": [
+     42,
+     446
+    ],
+    "end": [
+     69,
+     465
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     69,
+     465
+    ],
+    "through": [
+     170,
+     445
+    ],
+    "end": [
+     294,
+     440
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     294,
+     440
+    ],
+    "through": [
+     342,
+     456
+    ],
+    "end": [
+     362,
+     507
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     362,
+     507
+    ],
+    "through": [
+     384,
+     710
+    ],
+    "end": [
+     425,
+     844
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     425,
+     844
+    ],
+    "through": [
+     430,
+     867
+    ],
+    "end": [
+     447,
+     876
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     447,
+     876
+    ],
+    "through": [
+     463,
+     869
+    ],
+    "end": [
+     468,
+     852
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     468,
+     852
+    ],
+    "through": [
+     425,
+     706
+    ],
+    "end": [
+     403,
+     497
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     403,
+     497
+    ],
+    "through": [
+     368,
+     427
+    ],
+    "end": [
+     295,
+     404
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     295,
+     404
+    ],
+    "through": [
+     170,
+     403
+    ],
+    "end": [
+     71,
+     412
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     71,
+     412
+    ],
+    "through": [
+     59,
+     408
+    ],
+    "end": [
+     46,
+     410
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil23",
+    "offset": -202
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     21.586072741089446,
+     404.74865312482854
+    ],
+    "through": [
+     17.586072741089446,
+     440.74865312482854
+    ],
+    "end": [
+     44.586072741089446,
+     459.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     44.586072741089446,
+     459.74865312482854
+    ],
+    "through": [
+     170,
+     439.74865312482854
+    ],
+    "end": [
+     298.4618864197531,
+     434.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     298.4618864197531,
+     434.74865312482854
+    ],
+    "through": [
+     346.4618864197531,
+     450.74865312482854
+    ],
+    "end": [
+     366.4618864197531,
+     501.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     366.4618864197531,
+     501.74865312482854
+    ],
+    "through": [
+     388.4618864197531,
+     704.7486531248285
+    ],
+    "end": [
+     429.4618864197531,
+     873.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     429.4618864197531,
+     873.4760989526727
+    ],
+    "through": [
+     434.4618864197531,
+     896.4760989526727
+    ],
+    "end": [
+     451.4618864197531,
+     905.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     451.4618864197531,
+     905.4760989526727
+    ],
+    "through": [
+     467.4618864197531,
+     898.4760989526727
+    ],
+    "end": [
+     472.4618864197531,
+     881.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     472.4618864197531,
+     881.4760989526727
+    ],
+    "through": [
+     429.4618864197531,
+     700.7486531248285
+    ],
+    "end": [
+     407.4618864197531,
+     491.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     407.4618864197531,
+     491.74865312482854
+    ],
+    "through": [
+     372.4618864197531,
+     421.74865312482854
+    ],
+    "end": [
+     299.4618864197531,
+     398.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     299.4618864197531,
+     398.74865312482854
+    ],
+    "through": [
+     170,
+     397.74865312482854
+    ],
+    "end": [
+     46.586072741089446,
+     406.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     46.586072741089446,
+     406.74865312482854
+    ],
+    "through": [
+     34.586072741089446,
+     402.74865312482854
+    ],
+    "end": [
+     21.586072741089446,
+     404.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil80",
+    "offset": -145
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     9.457147727594128,
+     396.0852235939643
+    ],
+    "through": [
+     5.457147727594128,
+     432.0852235939643
+    ],
+    "end": [
+     32.457147727594126,
+     451.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     32.457147727594126,
+     451.0852235939643
+    ],
+    "through": [
+     170,
+     431.0852235939643
+    ],
+    "end": [
+     307.4479012345679,
+     426.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     307.4479012345679,
+     426.0852235939643
+    ],
+    "through": [
+     355.4479012345679,
+     442.0852235939643
+    ],
+    "end": [
+     375.4479012345679,
+     493.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     375.4479012345679,
+     493.0852235939643
+    ],
+    "through": [
+     397.4479012345679,
+     696.0852235939643
+    ],
+    "end": [
+     438.4479012345679,
+     893.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     438.4479012345679,
+     893.4827608198964
+    ],
+    "through": [
+     443.4479012345679,
+     916.4827608198964
+    ],
+    "end": [
+     460.4479012345679,
+     925.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     460.4479012345679,
+     925.4827608198964
+    ],
+    "through": [
+     476.4479012345679,
+     918.4827608198964
+    ],
+    "end": [
+     481.4479012345679,
+     901.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     481.4479012345679,
+     901.4827608198964
+    ],
+    "through": [
+     438.4479012345679,
+     692.0852235939643
+    ],
+    "end": [
+     416.4479012345679,
+     483.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     416.4479012345679,
+     483.0852235939643
+    ],
+    "through": [
+     381.4479012345679,
+     413.0852235939643
+    ],
+    "end": [
+     308.4479012345679,
+     390.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     308.4479012345679,
+     390.0852235939643
+    ],
+    "through": [
+     170,
+     389.0852235939643
+    ],
+    "end": [
+     34.457147727594126,
+     398.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     34.457147727594126,
+     398.0852235939643
+    ],
+    "through": [
+     22.457147727594126,
+     394.0852235939643
+    ],
+    "end": [
+     9.457147727594128,
+     396.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil225",
+    "offset": 0
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     9,
+     391
+    ],
+    "through": [
+     5,
+     427
+    ],
+    "end": [
+     32,
+     446
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     32,
+     446
+    ],
+    "through": [
+     170,
+     426
+    ],
+    "end": [
+     317,
+     421
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     317,
+     421
+    ],
+    "through": [
+     365,
+     437
+    ],
+    "end": [
+     385,
+     488
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     385,
+     488
+    ],
+    "through": [
+     407,
+     691
+    ],
+    "end": [
+     448,
+     895
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     448,
+     895
+    ],
+    "through": [
+     453,
+     918
+    ],
+    "end": [
+     470,
+     927
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     470,
+     927
+    ],
+    "through": [
+     486,
+     920
+    ],
+    "end": [
+     491,
+     903
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     491,
+     903
+    ],
+    "through": [
+     448,
+     687
+    ],
+    "end": [
+     426,
+     478
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     426,
+     478
+    ],
+    "through": [
+     391,
+     408
+    ],
+    "end": [
+     318,
+     385
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     318,
+     385
+    ],
+    "through": [
+     170,
+     384
+    ],
+    "end": [
+     34,
+     393
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     34,
+     393
+    ],
+    "through": [
+     22,
+     389
+    ],
+    "end": [
+     9,
+     391
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil370",
+    "offset": 145
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     9.457147727594128,
+     396.0852235939643
+    ],
+    "through": [
+     5.457147727594128,
+     432.0852235939643
+    ],
+    "end": [
+     32.457147727594126,
+     451.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     32.457147727594126,
+     451.0852235939643
+    ],
+    "through": [
+     170,
+     431.0852235939643
+    ],
+    "end": [
+     307.4479012345679,
+     426.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     307.4479012345679,
+     426.0852235939643
+    ],
+    "through": [
+     355.4479012345679,
+     442.0852235939643
+    ],
+    "end": [
+     375.4479012345679,
+     493.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     375.4479012345679,
+     493.0852235939643
+    ],
+    "through": [
+     397.4479012345679,
+     696.0852235939643
+    ],
+    "end": [
+     438.4479012345679,
+     893.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     438.4479012345679,
+     893.4827608198964
+    ],
+    "through": [
+     443.4479012345679,
+     916.4827608198964
+    ],
+    "end": [
+     460.4479012345679,
+     925.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     460.4479012345679,
+     925.4827608198964
+    ],
+    "through": [
+     476.4479012345679,
+     918.4827608198964
+    ],
+    "end": [
+     481.4479012345679,
+     901.4827608198964
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     481.4479012345679,
+     901.4827608198964
+    ],
+    "through": [
+     438.4479012345679,
+     692.0852235939643
+    ],
+    "end": [
+     416.4479012345679,
+     483.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     416.4479012345679,
+     483.0852235939643
+    ],
+    "through": [
+     381.4479012345679,
+     413.0852235939643
+    ],
+    "end": [
+     308.4479012345679,
+     390.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     308.4479012345679,
+     390.0852235939643
+    ],
+    "through": [
+     170,
+     389.0852235939643
+    ],
+    "end": [
+     34.457147727594126,
+     398.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     34.457147727594126,
+     398.0852235939643
+    ],
+    "through": [
+     22.457147727594126,
+     394.0852235939643
+    ],
+    "end": [
+     9.457147727594128,
+     396.0852235939643
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil427",
+    "offset": 202
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     21.586072741089446,
+     404.74865312482854
+    ],
+    "through": [
+     17.586072741089446,
+     440.74865312482854
+    ],
+    "end": [
+     44.586072741089446,
+     459.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     44.586072741089446,
+     459.74865312482854
+    ],
+    "through": [
+     170,
+     439.74865312482854
+    ],
+    "end": [
+     298.4618864197531,
+     434.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     298.4618864197531,
+     434.74865312482854
+    ],
+    "through": [
+     346.4618864197531,
+     450.74865312482854
+    ],
+    "end": [
+     366.4618864197531,
+     501.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     366.4618864197531,
+     501.74865312482854
+    ],
+    "through": [
+     388.4618864197531,
+     704.7486531248285
+    ],
+    "end": [
+     429.4618864197531,
+     873.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     429.4618864197531,
+     873.4760989526727
+    ],
+    "through": [
+     434.4618864197531,
+     896.4760989526727
+    ],
+    "end": [
+     451.4618864197531,
+     905.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     451.4618864197531,
+     905.4760989526727
+    ],
+    "through": [
+     467.4618864197531,
+     898.4760989526727
+    ],
+    "end": [
+     472.4618864197531,
+     881.4760989526727
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     472.4618864197531,
+     881.4760989526727
+    ],
+    "through": [
+     429.4618864197531,
+     700.7486531248285
+    ],
+    "end": [
+     407.4618864197531,
+     491.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     407.4618864197531,
+     491.74865312482854
+    ],
+    "through": [
+     372.4618864197531,
+     421.74865312482854
+    ],
+    "end": [
+     299.4618864197531,
+     398.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     299.4618864197531,
+     398.74865312482854
+    ],
+    "through": [
+     170,
+     397.74865312482854
+    ],
+    "end": [
+     46.586072741089446,
+     406.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     46.586072741089446,
+     406.74865312482854
+    ],
+    "through": [
+     34.586072741089446,
+     402.74865312482854
+    ],
+    "end": [
+     21.586072741089446,
+     404.74865312482854
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "plane": "YZ",
+    "name": "Perfil450",
+    "offset": 225
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     46,
+     410
+    ],
+    "through": [
+     42,
+     446
+    ],
+    "end": [
+     69,
+     465
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     69,
+     465
+    ],
+    "through": [
+     170,
+     445
+    ],
+    "end": [
+     294,
+     440
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     294,
+     440
+    ],
+    "through": [
+     342,
+     456
+    ],
+    "end": [
+     362,
+     507
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     362,
+     507
+    ],
+    "through": [
+     384,
+     710
+    ],
+    "end": [
+     425,
+     844
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     425,
+     844
+    ],
+    "through": [
+     430,
+     867
+    ],
+    "end": [
+     447,
+     876
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     447,
+     876
+    ],
+    "through": [
+     463,
+     869
+    ],
+    "end": [
+     468,
+     852
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     468,
+     852
+    ],
+    "through": [
+     425,
+     706
+    ],
+    "end": [
+     403,
+     497
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     403,
+     497
+    ],
+    "through": [
+     368,
+     427
+    ],
+    "end": [
+     295,
+     404
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     295,
+     404
+    ],
+    "through": [
+     170,
+     403
+    ],
+    "end": [
+     71,
+     412
+    ]
+   }
+  },
+  {
+   "command": "sketch.arc.three_point",
+   "params": {
+    "start": [
+     71,
+     412
+    ],
+    "through": [
+     59,
+     408
+    ],
+    "end": [
+     46,
+     410
+    ]
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.loft",
+   "params": {
+    "sections": [
+     {
+      "sketch": "Perfil0"
+     },
+     {
+      "sketch": "Perfil23"
+     },
+     {
+      "sketch": "Perfil80"
+     },
+     {
+      "sketch": "Perfil225"
+     },
+     {
+      "sketch": "Perfil370"
+     },
+     {
+      "sketch": "Perfil427"
+     },
+     {
+      "sketch": "Perfil450"
+     }
+    ],
+    "operation": "new",
+    "name": "Asiento moldeado",
+    "body_name": "Concha"
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Concha"
+    ],
+    "color": "#d46428",
+    "pbr": {
+     "metallic": 0.04,
+     "roughness": 0.31,
+     "dielectric_ior": 1.47
+    }
+   }
+  },
+  {
+   "command": "sketch.create",
+   "params": {
+    "name": "Ventilas",
+    "plane": "XZ",
+    "offset": 315
+   }
+  },
+  {
+   "command": "sketch.slot.center_point",
+   "params": {
+    "center": [
+     -59,
+     -707
+    ],
+    "end": [
+     -59,
+     -771
+    ],
+    "width": 22
+   }
+  },
+  {
+   "command": "sketch.slot.center_point",
+   "params": {
+    "center": [
+     0,
+     -707
+    ],
+    "end": [
+     0,
+     -771
+    ],
+    "width": 22
+   }
+  },
+  {
+   "command": "sketch.slot.center_point",
+   "params": {
+    "center": [
+     59,
+     -707
+    ],
+    "end": [
+     59,
+     -771
+    ],
+    "width": 22
+   }
+  },
+  {
+   "command": "sketch.finish",
+   "params": {}
+  },
+  {
+   "command": "solid.extrude",
+   "params": {
+    "distance": 220,
+    "operation": "cut",
+    "name": "Tres ventilas redondeadas"
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -115,
+     187,
+     0
+    ],
+    "length": 230,
+    "width": 235,
+    "height": 22,
+    "body_name": "Base"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Base",
+    "edges": [
+     [
+      -115,
+      187,
+      11
+     ],
+     [
+      115,
+      187,
+      11
+     ],
+     [
+      -115,
+      422,
+      11
+     ],
+     [
+      115,
+      422,
+      11
+     ]
+    ],
+    "radius": 23
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -70,
+     251,
+     22
+    ],
+    "length": 140,
+    "width": 107,
+    "height": 338,
+    "body_name": "Soporte"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Soporte",
+    "edges": [
+     [
+      -70,
+      251,
+      191
+     ],
+     [
+      70,
+      251,
+      191
+     ],
+     [
+      -70,
+      358,
+      191
+     ],
+     [
+      70,
+      358,
+      191
+     ]
+    ],
+    "radius": 22
+   }
+  },
+  {
+   "command": "solid.box",
+   "params": {
+    "corner": [
+     -175,
+     118,
+     360
+    ],
+    "length": 350,
+    "width": 258,
+    "height": 26,
+    "body_name": "Cuna"
+   }
+  },
+  {
+   "command": "solid.fillet",
+   "params": {
+    "body": "Cuna",
+    "edges": [
+     [
+      -175,
+      118,
+      373
+     ],
+     [
+      175,
+      118,
+      373
+     ],
+     [
+      -175,
+      376,
+      373
+     ],
+     [
+      175,
+      376,
+      373
+     ]
+    ],
+    "radius": 34
+   }
+  },
+  {
+   "command": "appearance.assign",
+   "params": {
+    "bodies": [
+     "Base",
+     "Cuna",
+     "Soporte"
+    ],
+    "color": "#77818a",
+    "pbr": {
+     "metallic": 0.78,
+     "roughness": 0.36,
+     "dielectric_ior": 1.48
+    }
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -84,
+     216,
+     22
+    ],
+    "diameter": 21,
+    "height": 8,
+    "operation": "new",
+    "body_name": "Anclaje0P216"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     -84,
+     393,
+     22
+    ],
+    "diameter": 21,
+    "height": 8,
+    "operation": "new",
+    "body_name": "Anclaje0P393"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     84,
+     216,
+     22
+    ],
+    "diameter": 21,
+    "height": 8,
+    "operation": "new",
+    "body_name": "Anclaje168P216"
+   }
+  },
+  {
+   "command": "solid.cylinder",
+   "params": {
+    "base": [
+     84,
+     393,
+     22
+    ],
+    "diameter": 21,
+    "height": 8,
+    "operation": "new",
+    "body_name": "Anclaje168P393"
+   }
+  }
+ ]
+}

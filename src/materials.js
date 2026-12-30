@@ -3,6 +3,22 @@ import {clamp} from './model.js'
 const box=new T.BoxGeometry(),ball=new T.SphereGeometry(.5,10,8)
 const tube=new T.CylinderGeometry(.5,.5,1,12), disc=new T.PlaneGeometry()
 export const pi=Math.PI
+// Caja con aristas curvas compartida por la carrocería y los accesorios.
+export function molded(radius=.12){
+  const geom=new T.BoxGeometry(1,1,1,5,5,5)
+  const pos=geom.attributes.position,norm=geom.attributes.normal
+  const inner=.5-radius,v=new T.Vector3(),d=new T.Vector3(),base=new T.Vector3()
+  for(let i=0;i<pos.count;i++){
+    v.fromBufferAttribute(pos,i)
+    base.set(Math.sign(v.x)*inner,Math.sign(v.y)*inner,Math.sign(v.z)*inner)
+    d.set(Math.sign(v.x)*Math.max(0,Math.abs(v.x)-.1),Math.sign(v.y)*Math.max(0,Math.abs(v.y)-.1),Math.sign(v.z)*Math.max(0,Math.abs(v.z)-.1)).normalize()
+    norm.setXYZ(i,d.x,d.y,d.z)
+    v.copy(base).addScaledVector(d,radius)
+    pos.setXYZ(i,v.x,v.y,v.z)
+  }
+  return geom
+}
+const soft=molded(.087),rim=molded(.194)
 const stamp=new T.Object3D(),colour=new T.Color()
 export function texture(w,h,draw){
   const c=document.createElement('canvas')
@@ -98,6 +114,8 @@ export class Batch{
     this.parts.get(key).data.push([stamp.matrix.clone(),c])
   }
   box(...args){this.add(box,...args)}
+  soft(...args){this.add(soft,...args)}
+  rim(...args){this.add(rim,...args)}
   ball(...args){this.add(ball,...args)}
   tube(...args){this.add(tube,...args)}
   face(m,c,x,y,z,w,h,ry=0,rx=0){this.add(disc,m,c,x,y,z,w,h,1,rx,ry)}
@@ -110,7 +128,7 @@ export class Batch{
       }
       if(m.userData.special)this.group.userData.materials.add(m)
       mesh.receiveShadow=m.isMeshStandardMaterial
-      mesh.castShadow=mesh.receiveShadow&&geo!==disc&&data.length<420
+      mesh.castShadow=!!m.userData.foliage||(mesh.receiveShadow&&geo!==disc&&data.length<480)
       this.group.add(mesh)
     }
     this.parts.clear()

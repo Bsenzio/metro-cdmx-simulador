@@ -17,7 +17,7 @@ svg{width:19px;height:19px;flex-shrink:0;vertical-align:middle}
 i{display:inline-flex}
 #home{isolation:isolate;min-height:100svh;display:flex;flex-direction:column;position:relative;background:#080d11;padding:clamp(23px,4.6vh,62px) var(--gutter) clamp(17px,3.4vh,44px)}
 #home:before,#home:after{content:"";position:absolute;inset:0;z-index:-1}
-#home:before{background:url(assets/portada.png) 66% center/cover no-repeat}
+#home:before{background:url(assets/portada-mexa.png) 66% center/cover no-repeat}
 #home:after{background:linear-gradient(90deg,rgba(6,10,14,.97),rgba(6,10,14,.85) 24%,rgba(6,10,14,.52) 43%,rgba(6,10,14,.03) 69%),linear-gradient(0deg,rgba(5,9,12,.74),transparent 28%,transparent 78%,rgba(4,9,13,.4))}
 header,footer,.linehead,.summary,.top,.readout,.subcontrols,.row,.tripRow{justify-content:space-between}
 .brand{gap:12px;font-size:14px;letter-spacing:1.7px;font-weight:800;line-height:1.28}

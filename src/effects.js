@@ -87,7 +87,7 @@ const combine=`
         col=reflection(P,n,col,(1.-original.a)*1.07);
       }
     }
-    col+=.175*texture2D(bloom,q).rgb;
+    col+=.153*min(vec3(5.),texture2D(bloom,q).rgb);
     gl_FragColor=vec4(max(vec3(0.),col),1.);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>
@@ -101,7 +101,7 @@ const blur=`
  uniform bool bright;
  vec3 sampleLight(vec2 p){
    vec3 c=min(texture2D(source,p).rgb,vec3(8.));
-   return bright ? c*smoothstep(.87,2.23,dot(c,vec3(.2126,.7152,.0722))) : c;
+   return bright ? c*smoothstep(1.08,2.41,dot(c,vec3(.2126,.7152,.0722))) : c;
  }
  void main(){
    vec3 c=.227027*sampleLight(q);

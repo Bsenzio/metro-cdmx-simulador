@@ -2,22 +2,64 @@ import {T,Batch,pi,sign,colorScale,texture} from './materials.js'
 import {random,steel} from './model.js'
 export function foliage(){
   const rand=random(8811)
-  const map=texture(256,256,g=>{
+  const map=texture(512,512,g=>{
+    g.scale(2,2)
     for(let i=0;i<22;i++){
       const a=rand()*pi*2,dist=Math.sqrt(rand())*77
       const x=128+Math.cos(a)*dist,y=128+Math.sin(a)*dist
       g.lineWidth=1.1;g.strokeStyle='#6c6040'
-      g.beginPath();g.moveTo(128,151);g.lineTo(x,y);g.stroke()
+      g.beginPath();g.moveTo(128,151);g.quadraticCurveTo((x+128)*.5,y+36,x,y);g.stroke()
       for(let k=0;k<84;k++){
-        const angle=rand()*pi*2,r=rand()*34
-        const l=Math.floor(23+rand()*48+(128-y)*.16)
+        const angle=rand()*pi*2,r=Math.sqrt(rand())*34
+        const l=Math.floor(35+rand()*40+(128-y)*.17)
         g.fillStyle='hsl('+(54+rand()*48)+', 22%, '+l+'%)'
-        g.beginPath();g.ellipse(x+Math.cos(angle)*r,y+Math.sin(angle)*r,2+rand()*6,1.6+rand()*2.4,angle,0,2*pi)
+        g.beginPath();g.ellipse(x+Math.cos(angle)*r,y+Math.sin(angle)*r,2.2+rand()*5.2,1.4+rand()*2.1,angle+rand()*.5,0,2*pi)
         g.fill()
       }
     }
   })
-  return new T.MeshStandardMaterial({map,roughness:.96,alphaTest:.38,side:T.DoubleSide})
+  const leaves=new T.MeshStandardMaterial({map,roughness:.94,alphaTest:.34,side:T.DoubleSide})
+  leaves.userData.foliage=true
+  return leaves
+}
+// Bifurcaciones en tres dimensiones. Una sola geometría cónica para todo el arbolado.
+const branch=new T.CylinderGeometry(.28,.5,1,7,1,true)
+const vertical=new T.Vector3(0,1,0)
+function tree(batch,m,root,rng){
+  const h=5.6+rng()*4.7, radius=h*(.24+rng()*.19),a0=rng()*2*pi
+  const bark=[0x5a493a,0x52463a,0x6c6352][Math.floor(rng()*3)]
+  const flower=rng()<.18
+  const tint=flower?0x677743:[0x5b8940,0x669848,0x408061,0x487942][Math.floor(rng()*4)]
+  function fork(a,b,width){
+    const delta=b.clone().sub(a),length=delta.length()
+    const q=new T.Quaternion().setFromUnitVectors(vertical,delta.normalize())
+    const e=new T.Euler().setFromQuaternion(q,'YXZ'),p=a.clone().lerp(b,.5)
+    batch.add(branch,m.matt,bark,p.x,p.y,p.z,width,length+width*.43,width,e.x,e.y,e.z)
+  }
+  function crown(p,w,tone,rotation){
+    const col=colorScale(tone,1.35+rng()*.63)
+    for(let j=0;j<3;j++){
+      batch.face(m.leaves,col,p.x,p.y,p.z,w,w*(.63+rng()*.23),rotation+j*pi/3,j===1?-1.07:.8*rng()-.43)
+    }
+  }
+  const trunk=root.clone().add(new T.Vector3(Math.sin(a0)*.29,h*.33,Math.cos(a0)*.28))
+  const heart=trunk.clone().add(new T.Vector3(.44*rng()-.2,h*.28,rng()*.55-.25))
+  fork(root,trunk,h*.061)
+  fork(trunk,heart,h*.041)
+  const count=6+Math.floor(rng()*3)
+  for(let i=0;i<count;i++){
+    const twist=a0+2.399963*i,k=i/(count-1)
+    const start=trunk.clone().lerp(heart,k)
+    const distance=radius*(1-k*.63)*(.7+rng()*.45)
+    const joint=start.clone().add(new T.Vector3(Math.cos(twist)*distance*.48,h*(.12+rng()*.12),Math.sin(twist)*distance*.48))
+    fork(start,joint,h*(.022-.009*k))
+    for(const dir of [-1,1]){
+      const angle=twist+dir*(.39+rng()*.62)
+      const end=joint.clone().add(new T.Vector3(distance*.68*Math.cos(angle),(.09+rng()*.18)*h,distance*.68*Math.sin(angle)))
+      fork(joint,end,h*.0095)
+      crown(end,radius*(.88+rng()*.65),flower&&rng()>.38?0xc69cef:tint,angle)
+    }
+  }
 }
 export function cityWindows(seed){
   const rand=random(seed)
@@ -151,24 +193,24 @@ export function wayside(track,start,m,windows,night){
         }
       }
       for(let j=0;j<7;j++){
-        const {o,c,f,b,face}=run(start+rand()*48)
-        const x=-2+side*(12+rand()*6)
-        const h=2.9+rand()*5
-        c(m.matt,0x554633,x,-f.y+h/2,.37,h,.37)
-        const shade=rand()>.87?0x8a70a7:rand()>.5?0x4f773c:0x2a5640
-        for(let k=0;k<5;k++){
-          const lateral=rand()*3.8-1.9
-          const top=h+rand()*1.64
-          const lean=Math.atan2(-lateral,top-h*.48)
-          c(m.matt,0x433231,x+lateral*.5,-f.y+(h*.48+top)/2,.119,Math.hypot(lateral,top-h*.48),.119,0,lean)
-          const size=3.9+rand()*1.6
-          for(let idx=0;idx<3;idx++)face(m.leaves,colorScale(shade,1.7+rand()),x+lateral,-f.y+top,size,size*.88,idx*pi/3+.14,rand()*.84-.34)
-        }
+        const {f,b}=run(start+(j+.14+rand()*.72)*48/7)
+        const x=-2+side*(track.sim.line.id==='2'?14.88+rand()*.73:12+rand()*5.1)
+        tree(batch,m,new T.Vector3(f.x+f.c*x,-.42,f.z-f.h*x),rand)
         b(m.worn,0x777570,-2+10*side,-f.y-.6,12,.45,17)
       }
     }
     const {b,f}=run(start+24)
     for(const side of [-1,1])b(m.worn,0x656466,-2+side*73,-f.y-1.28,134,1.5,71)
+    if(track.sim.line.id==='2'){
+      for(let step=0;step<48;step+=6){
+        const {b,f}=run(start+step+3)
+        for(const side of [-1,1]){
+          b(m.matt,0x4b4e51,-2+side*9.3,-f.y-.351,9.57,.09,6.27)
+          for(const u of [7.63,10.66])b(m.paint,0xefead9,-2+side*u,-f.y-.292,.09,.018,3.11)
+          b(m.wall,0xada494,-2+14.33*side,-f.y-.22,.37,.26,6.11)
+        }
+      }
+    }
     for(const x of [-23,19]){
       b(m.matt,0x424449,x,-f.y-.39,10,.07,51)
       b(m.matt,0xfbf1c1,x,-f.y-.34,.1,.045,51)

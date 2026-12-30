@@ -1,5 +1,10 @@
 import { $,icon,drawIcons,setLine,strip,popup,help,credits,mapDialog,trip } from './ui.js'
-import { Service,red,km,clock,pad,intensity,clamp } from './model.js'
+import {central} from './central.js'
+import {album} from './album.js'
+import {prepareArt} from './arte.js'
+import {clima,estado} from './clima.js'
+import {pictogram} from './simbolos.js'
+import { Service,red,km,clock,pad,intensity,clamp,carCount } from './model.js'
 import { World,cameras } from './world.js'
 import {preparePeople} from './people.js'
 import { AudioTrain } from './audio.js'
@@ -11,6 +16,130 @@ const text=(id,value)=>{if($(id).textContent!==String(value))$(id).textContent=v
 const fmt=n=>n.toLocaleString('es-MX')
 drawIcons()
 let high=matchMedia('(min-width: 800px)').matches
+const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date())
+let fecha=today,weather='auto'
+$('dispatch').onclick=()=>central(line,+$('time').value,audio)
+$('album').onclick=()=>album(line,+$('from').value)
+function showSky(){
+  const actual=clima(fecha,weather)
+  text('skyTag',(actual.tipo==='lluvia'?'☂ ':actual.tipo==='sol'?'☀ ':'☁ ')+estado[actual.tipo]+' · '+fecha.split('-').reverse().join('/')+(weather==='auto'?' · Auto':''))
+}
+showSky()
+$('weather').onclick=()=>{
+  popup('Cielo chilango',`<p>El sol y la noche siguen el reloj del recorrido. El clima automático se simula según la fecha y la temporada de lluvia.</p>
+  <div class="settings"><label>Día del recorrido<input id="day" type="date" min="1900-01-01" max="2200-12-31" value="${fecha}"></label><label>Clima<select id="forecast"><option value="auto">Automático</option><option value="sol">Soleado</option><option value="nubes">Nublado</option><option value="lluvia">Lluvia</option></select></label></div>
+  <button class="primary" id="acceptSky">Listo</button>`)
+  $('forecast').value=weather
+  $('acceptSky').onclick=()=>{
+    if(!$('day').value||!$('day').reportValidity())return
+    fecha=$('day').value;weather=$('forecast').value
+    showSky();$('modal').close()
+  }
+}
+$('paSetup').onclick=()=>{
+  popup('Voz y avisos',`<p>El juego prefiere una voz femenina en español de México entre las que ofrece tu navegador. Puedes usar grabaciones propias en esta sesión.</p>
+  <label><input type="checkbox" style="display:inline;width:auto;accent-color:#fba934" id="banterSetup" ${audio.atmosphere?'checked':''}> Voces de vendedores, pasajeros y TV Andén</label>
+  <p>Selecciona un archivo llamado <b>aviso.mp3</b> para el tono. Para sustituir la locución usa el nombre de la estación, por ejemplo <b>Bellas Artes.mp3</b>. También admite WAV. Los archivos se quedan en este dispositivo.</p>
+  <input type="file" id="samples" accept="audio/*" multiple>
+  <p id="sampleInfo" aria-live="polite"></p><button class="option" id="previewPA">Escuchar un ejemplo</button>
+  <p><b>Bocina del vendedor</b> · Puedes elegir un audio tuyo. Suenan hasta ocho segundos al subir, empezando en el carro 1 en el origen. Se conserva solo en esta sesión.</p>
+  <input type="file" id="vendorSample" accept="audio/*" aria-label="Audio para la bocina">
+  <p id="vendorFile" aria-live="polite"></p>
+  <div class="settings"><button class="option" id="vendorTest">Probar bocina</button><button class="option" id="vendorClear">Quitar audio</button></div>
+  <button class="primary" id="savePA">Listo</button>`)
+  $('banterSetup').onchange=()=>{audio.atmosphere=$('banterSetup').checked}
+  $('samples').onchange=async e=>{
+    try{
+      const n=await audio.addSounds(e.target.files)
+      text('sampleInfo',n+' de '+e.target.files.length+' audios leídos.')
+    }catch{text('sampleInfo','No se pudo leer el audio. Prueba con MP3 o WAV.')}
+  }
+  const updateVendor=()=>{
+    text('vendorFile',audio.clipName||'Pregón del vendedor')
+    $('vendorClear').disabled=!audio.clip
+    $('vendorTest').disabled=!audio.clip
+  }
+  updateVendor()
+  $('vendorSample').onchange=async e=>{
+    const file=e.target.files?.[0]
+    if(!file)return
+    text('vendorFile','Preparando bocina…')
+    try{
+      await audio.setVendor(file)
+      updateVendor()
+    }catch{updateVendor();text('vendorFile','No pude leer ese archivo. Prueba MP3 o WAV.')}
+  }
+  $('vendorClear').onclick=()=>{
+    audio.stopSpeech();audio.clip=null;audio.clipName='';$('vendorSample').value='';updateVendor()
+  }
+  $('vendorTest').onclick=()=>{
+    if(!audio.enabled){text('vendorFile','Activa el sonido en la portada para probarlo.');return}
+    audio.start();audio.speaker(.68)
+  }
+  $('previewPA').onclick=()=>{
+    if(!audio.enabled){text('sampleInfo','Activa el sonido en la portada para escuchar.');return}
+    audio.start()
+    audio.announce({current:{n:'Bellas Artes',links:['8']},last:false})
+  }
+  $('modal').addEventListener('close',()=>{audio.active=false;audio.volume()},{once:true})
+  $('savePA').onclick=()=>$('modal').close()
+}
+$('cafe').onclick=()=>{
+  try{audio.tip()}catch{}
+  popup('¡Échame la mano!',`<p>Ahí lo que guste cooperar, marchante. Tu cafecito ayuda a seguir construyendo el simulador.</p>
+    <form id="donar" action="https://www.paypal.com/cgi-bin/webscr" target="_blank" rel="noopener noreferrer" method="post">
+      <input type="hidden" name="cmd" value="_donations">
+      <input type="hidden" name="business" value="b.senzio@senzio-tek.com">
+      <input type="hidden" name="currency_code" value="USD">
+      <input type="hidden" name="item_name" value="Apoyo voluntario a Metro Ciudad de México · Simulador independiente">
+      <div class="coins">${[1,2,5,10].map(n=>'<button type="button" data-amount="'+n+'">$'+n+'</button>').join('')}</div>
+      <label>Tu aportación en dólares (USD)<input name="amount" id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="Otra cantidad"></label>
+      <p>Destinatario en PayPal<br><b>b.senzio@senzio-tek.com</b></p>
+      <p>El juego es gratis. La aportación es para el desarrollador independiente. Revisa el destinatario y el monto antes de confirmar en PayPal.</p>
+      <button class="primary" type="submit">Continuar en PayPal ↗</button>
+    </form>`)
+  const buttons=[...$('donar').querySelectorAll('[data-amount]')]
+  const paint=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.amount)===Number($('amount').value)))
+  for(const b of buttons)b.onclick=()=>{$('amount').value=b.dataset.amount;paint()}
+  $('amount').oninput=paint
+}
+const enabled=cameras.map(()=>true)
+function hudToggle(){
+  $('hud').hidden=!$('hud').hidden
+  $('restore').hidden=!$('hud').hidden
+}
+$('restore').onclick=hudToggle
+function zoom(d){if(world){world.orbit=clamp(world.orbit+d,4.6,27)}}
+function selectCar(d){if(world&&sim)world.selectCar(world.car+d)}
+$('prevCar').onclick=()=>selectCar(-1)
+$('nextCar').onclick=()=>selectCar(1)
+$('farther').onclick=()=>zoom(1.4)
+$('closer').onclick=()=>zoom(-1.4)
+$('world').onwheel=e=>{if(world?.mode===8){e.preventDefault();zoom(Math.sign(e.deltaY))}}
+function views(){
+  if(!sim||paused)return
+  freeze()
+  popup('Cámaras',`<p>Elige una vista o marca las que quieres alternar con C. Arrastra la escena para mirar alrededor.</p>
+    <div class="cams">${cameras.map((label,i)=>'<div><button class="pickCam" data-cam="'+i+'" aria-pressed="'+(world.mode===i)+'">'+label+'</button><input type="checkbox" aria-label="Incluir '+label+' en el ciclo" '+(enabled[i]?'checked':'')+'></div>').join('')}</div>
+    <div class="settings"><label>Carro<select id="pickCar">${Array.from({length:carCount(sim.line.id)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')}</select></label>
+    <label>Seguimiento<select id="followCamera"><option value="fixed">Vista fija</option><option value="auto">Cabina y andén</option></select></label></div>
+    <button class="option" id="clearHUD">Pantalla limpia · I</button>
+    <button class="primary" id="applyView">Volver al tren</button>`)
+  $('pickCar').value=world.car
+  $('pickCar').onchange=()=>world.selectCar(+$('pickCar').value)
+  $('followCamera').value=world.follow?'auto':'fixed'
+  $('followCamera').onchange=()=>{world.follow=$('followCamera').value==='auto'}
+  $('dialogBody').querySelectorAll('.pickCam').forEach((el,i)=>{
+    el.onclick=()=>{world.change(i);$('modal').close();resume()}
+    const check=el.nextElementSibling
+    check.onchange=()=>{
+      if(!check.checked&&enabled.filter(Boolean).length===1)check.checked=true
+      enabled[i]=check.checked
+    }
+  })
+  $('clearHUD').onclick=()=>{if(!$('hud').hidden)hudToggle();$('modal').close()}
+  $('applyView').onclick=()=>{$('modal').close();resume()}
+}
 function graphics(){
   popup('Calidad gráfica',`
     <p>Elige según la potencia de tu dispositivo. Puedes cambiar de perfil en el menú de pausa.</p>
@@ -31,6 +160,8 @@ $('graphics').onclick=graphics
 $('scale').innerHTML=Array.from({length:13},(_,j)=>'<span>'+(j===7?'N':j<7?'B'+(7-j):'P'+(j-7))+'</span>').join('')
 function updateSetup(){
   const a=line.stations[+$('from').value],b=line.stations[+$('to').value]
+  $('fromPic').innerHTML=pictogram(a,line)
+  $('toPic').innerHTML=pictogram(b,line)
   text('stCount',(Math.abs(+$('from').value-+$('to').value)+1)+' estaciones')
   text('km',km(Math.abs(a.s-b.s)))
   text('duration','≈ '+Math.max(1,Math.round(Math.abs(a.t-b.t)/60))+' min')
@@ -94,7 +225,7 @@ function resume(){
   paused=false;prior=performance.now()
   audio.active=true;audio.volume()
 }
-$('modal').addEventListener('close',()=>{if(!$('modal').open&&sim)resume()})
+$('modal').addEventListener('close',()=>{if(!$('modal').open&&sim&&paused)resume()})
 $('modal').addEventListener('cancel',e=>{if(sim?.phase==='end')e.preventDefault()})
 function menu(){
   freeze()
@@ -109,17 +240,21 @@ function pause(){
   freeze()
   popup('En pausa',`
     <div class="minor"><b>L${line.id}</b>${sim.route[0].n} → ${sim.route.at(-1).n}</div>
-    <p>${fmt(sim.served)} pasajeros en destino · ${sim.points} puntos</p>
+    <p>${fmt(sim.served)} pasajeros en destino · ${sim.points} puntos<br>${sim.formation.count} carros · ${sim.formation.length.toFixed(2)} m · ${sim.formation.seated} asientos · ${fmt(sim.capacity)} plazas</p>
     <button class="primary" id="resume">${icon('play')} Continuar</button>
+    <button class="option" id="inAlbum">${icon('book')} Historia de la estación</button>
     <button class="option" id="help">${icon('book')} Cómo jugar</button>
     <button class="option" id="follow">${icon('camera')} ${world.follow?'Fijar vista actual':'Alternar entre andén y cabina'}</button>
+    <button class="option" id="banter">Voces de ambiente y TV Andén · ${audio.atmosphere?'Sí':'No'}</button>
     <button class="option" id="sound">${icon(audio.enabled?'audio':'mute')} ${audio.enabled?'Silenciar':'Activar sonido'}</button>
     <button class="option" id="quality">${icon('settings')} Gráficos · ${high?'Alta':'Ligera'}</button>
     <button class="option" id="fullscreen">${icon('full')} Pantalla completa</button>
     <button class="option" id="quit">Terminar y volver al menú</button>`)
+  $('inAlbum').onclick=()=>album(line,sim.current.index)
   $('resume').onclick=()=>$('modal').close()
   $('help').onclick=help
   $('follow').onclick=()=>{world.follow=!world.follow;$('modal').close()}
+  $('banter').onclick=()=>{audio.atmosphere=!audio.atmosphere;$('banter').textContent='Voces de ambiente y TV Andén · '+(audio.atmosphere?'Sí':'No')}
   $('sound').onclick=()=>{document.querySelector('.audio').click();$('modal').close()}
   $('fullscreen').onclick=full
   $('quality').onclick=graphics
@@ -157,7 +292,9 @@ function finish(){
 }
 function camera(){
   if(!sim||paused)return
-  world.change((world.mode+1)%cameras.length)
+  let idx=world.mode
+  do{idx=(idx+1)%cameras.length}while(!enabled[idx])
+  world.change(idx)
 }
 function timetable(){if(sim&&!paused){freeze();trip(sim)}}
 function toggleAuto(){
@@ -189,7 +326,7 @@ $('neutral').onclick=neutral
 $('confirm').onclick=confirm
 $('notches').oninput=e=>{if(sim&&!paused)sim.setNotch(+e.target.value)}
 $('pause').onclick=pause
-$('camera').onclick=camera
+$('camera').onclick=views
 $('auto').onclick=toggleAuto
 $('speedup').onclick=changeRate
 $('tripOpen').onclick=timetable
@@ -220,7 +357,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault()
     if(!e.repeat)drive(keys[e.code],true)
   }else{
-    const act={KeyQ:confirm,KeyH:horn,KeyN:neutral,KeyE:door,KeyA:toggleAuto,KeyM:timetable,KeyC:camera,KeyT:changeRate,Escape:pause,KeyP:pause,Space:emergency}[e.code]
+    const act={KeyQ:confirm,KeyH:horn,KeyN:neutral,KeyE:door,KeyA:toggleAuto,KeyM:timetable,KeyC:camera,KeyV:views,KeyI:hudToggle,KeyJ:()=>selectCar(-1),KeyK:()=>selectCar(1),KeyT:changeRate,Escape:pause,KeyP:pause,Space:emergency}[e.code]
     if(act){e.preventDefault();if(!e.repeat)act()}
   }
 })
@@ -234,19 +371,22 @@ $('world').onpointerdown=e=>{
 }
 $('world').onpointermove=e=>{
   if(!drag||!world)return
-  world.offset=clamp(drag[2]+(e.clientX-drag[0])*.003,-.95,.95)
-  world.lift=clamp(drag[3]+(e.clientY-drag[1])*.0025,-.5,.51)
+  world.offset=world.mode===8?drag[2]+(e.clientX-drag[0])*.012:clamp(drag[2]+(e.clientX-drag[0])*.003,-.95,.95)
+  world.lift=clamp(drag[3]+(e.clientY-drag[1])*.003,-.5,world.mode===8?1.7:.51)
 }
 $('world').onlostpointercapture=()=>drag=null
 $('world').ondblclick=()=>{world.offset=0;world.lift=0}
 function hud(s){
   const rolling=s.phase==='run',d=s.distance
   text('where',rolling?'Siguiente estación':s.last?'Fin de recorrido':'En el andén')
+  if($('stopName').textContent!==s.current.n||!$('hudPic').firstChild)$('hudPic').innerHTML=pictogram(s.current,s.line)
   text('stopName',s.current.n)
   text('watch',clock(s.clock));text('timing',rolling?'Llegada':'Horario')
   text('schedule',clock(s.scheduled))
   $('schedule').style.color=s.eta< -15&&rolling?'#ffae76':''
   text('score',fmt(s.points));text('passengers',fmt(s.load))
+  text('loadLabel','A bordo · '+Math.round(s.load*100/s.capacity)+'%')
+  $('passengers').title=fmt(s.load)+' de '+fmt(s.capacity)+' pasajeros · '+s.formation.seated+' asientos'
   $('railProgress').style.width=(100*s.x/s.route.at(-1).at)+'%'
   const dots=$('dots').children
   if(!dots[s.i].classList.contains('active'))for(let i=0;i<dots.length;i++)dots[i].className=i===s.i?'active':''
@@ -322,6 +462,11 @@ function hud(s){
   $('auto').setAttribute('aria-pressed',s.auto)
   $('emergency').disabled=!rolling
   $('cab').hidden=world.mode!==0
+  $('glass').hidden=world.mode!==0||world.climate.tipo!=='lluvia'||world.track.area(s.x).tunnel||world.track.area(s.x).platform
+  $('camTools').hidden=![4,5,6,8].includes(world.mode)
+  $('prevCar').disabled=world.car===1;$('nextCar').disabled=world.car===carCount(s.line.id)
+  text('carNum','Carro '+world.car)
+  $('farther').hidden=$('closer').hidden=world.mode!==8
   text('viewName',cameras[world.mode]+' · C')
 }
 let frame=0
@@ -336,7 +481,7 @@ function loop(now){
     sim.advance(dt,input)
     elapsed-=dt
   }
-  audio.update(sim)
+  audio.update(sim,world.mode,world.car)
   world.render();hud(sim)
   if(sim.phase==='end')finish()
 }
@@ -364,7 +509,10 @@ async function start(){
     high=world.quality(high)
     text('qualityTag',high?'Alta':'Ligera')
     text('loadingName','Preparando pasajeros y texturas · Línea '+line.id)
-    await preparePeople(high)
+    s.climate=clima(fecha,weather)
+    $('hudPic').innerHTML=pictogram(s.current,s.line)
+    $('hud').hidden=false;$('restore').hidden=true
+    await Promise.all([preparePeople(high),prepareArt(s)])
     world.start(s)
     $('game').hidden=false
     $('home').hidden=true

@@ -1,6 +1,6 @@
 import {roles,citizen} from './ubr.js'
-import {T,pi,position} from './materials.js'
-import {carCount,lengthOf,random,clamp} from './model.js'
+import {T,pi,position,Batch} from './materials.js'
+import {carCount,lengthOf,seatPlan,doorOffset,random,clamp} from './model.js'
 
 const catalog=[]
 let task,detailTask
@@ -108,11 +108,12 @@ function instances(proto,mat,num){
   return mesh
 }
 export function crowd(track,st,m,amount){
-  const len=lengthOf(track.sim.line.id),cars=carCount(track.sim.line.id)
+  const cars=carCount(track.sim.line.id)
   const count=Math.min(178,Math.max(0,amount))
   const rng=random(st.index*41107+17),group=new T.Group(),people=[]
   const variants=[]
-  for(let n=0;n<16;n++){if(catalog[16+n])variants.push(catalog[16+n]);if(catalog[n])variants.push(catalog[n])}
+  for(let n=0;n<16;n++){if(catalog[16+n])variants.push(catalog[16+n]);if(catalog[n]&&![13,14].includes(n))variants.push(catalog[n])}
+  if(!variants.length)variants.push(...catalog.filter(Boolean))
   const buckets=new Map()
   const tones=[0x93a5bf,0xd7a690,0x8888ab,0xc0ddcf,0xd16c59,0x5e8492,0xe2cdb2,0x6687bd,0xe7ccab,0xf6f5f3,0x585a68]
   const shades=new T.InstancedMesh(new T.PlaneGeometry(1,1),m.shadow,count)
@@ -122,10 +123,10 @@ export function crowd(track,st,m,amount){
   const base=Math.floor(rng()*variants.length)
   for(let j=0;j<count;j++){
     const k=j%(cars*4),row=Math.floor(j/(cars*4))
-    const door=-track.offset+(Math.floor(k/4)+.5)*len+((k%4)-1.5)*(len-1.26)/4+.21
+    const door=-track.offset+doorOffset(track.sim.line.id,Math.floor(k/4),k%4)
     const id=(base+j+Math.floor(j/variants.length)*3)%variants.length
-    const xs=[2.39,2.69,3.18,3.42,4.12]
-    const zs=[-.54,.66,-.83,.47,1.24]
+    const xs=[2.32,2.66,2.97,3.29,3.68,3.96,4.32,4.59]
+    const zs=[-.54,.66,-.83,.47,1.24,-.61,.36,-1.03]
     people.push({door,x:xs[row]+rng()*.25,z:door+zs[row]+(rng()-.5)*.51,
       height:.917+rng()*.18,width:.92+rng()*.16,angle:rng()*.86-.43,
       tint:new T.Color(tones[Math.floor(rng()*tones.length)]).multiplyScalar(1.37),
@@ -149,28 +150,34 @@ export function crowd(track,st,m,amount){
     for(const pair of buckets.values())for(const o of pair)o.count=0
     for(const p of people){
       const out=p.exitRank<exit
-      const percent=out?clamp((progress-p.rank*.34)*2.08,0,1):clamp((progress-(exit?.18:0)-p.rank*(exit?.53:.7))/.29,0,1)
+      const total=track.sim.duration||10
+      const d=Math.hypot(p.x-.78,p.door+stop-p.z)
+      const duration=Math.min(.39,(out?4.18:d)/(total*1.29))
+      const delay=out?p.rank*.24:(exit?.285:0)+p.rank*((exit?.70:.99)-duration)
+      const percent=clamp((progress-delay)/duration,0,1)
       if(out?(percent<=0||percent>=1):percent>=1)continue
       const q=out?1-percent:percent
-      const x=out?.91+percent*4.05:p.x*(1-q)+.98*q
-      const z=p.z*(1-q)+(p.door+stop)*q
+      const x=out?.79+percent*4.18:p.x*(1-q)+.78*q
+      const blend=clamp(q*1.29,0,1)
+      const z=out?p.door+stop+percent*p.angle*2:p.z*(1-blend)+(p.door+stop)*blend
       const dist=Math.abs(st.at-track.offset-z-xTrain)
       if(dist>150)continue
       const near=dist<30
       const mesh=buckets.get(p.id)[near?0:1],idx=mesh.count++
       const stride=clamp(Math.min(percent*9,(1-percent)*10),0,1)
-      const travelled=percent*(out?4.05:p.x-.98)
+      const travelled=percent*(out?Math.hypot(4.18,p.angle*2):d)/p.width
       const gait=travelled*5.7+p.phase
       const sway=.004*Math.sin(time*1.87+p.phase)
-      const angle=out?pi/2-.12*p.angle:-pi/2+p.angle*(1-q)
-      obj.position.set(x,1.125+stride*.028*Math.abs(Math.sin(gait)),z)
+      const turn=clamp(percent*9,0,1)
+      const angle=out?Math.atan2(4.18,p.angle*2):-pi/2+p.angle*(1-turn)+Math.atan2(p.door+stop-p.z,p.x-.78)*turn*clamp((1-q)*4,0,1)
+      obj.position.set(x,1.115,z)
       const variant=variants[p.id]
       obj.scale.set(p.width,p.height,p.width).multiplyScalar(variant.scale||1)
       obj.rotation.set(0,angle,0)
       obj.updateMatrix();mesh.setMatrixAt(idx,obj.matrix);mesh.setColorAt(idx,p.tint)
       if(variant.rigged){
         const idle=(.25*time+p.phase)%1
-        mesh.geometry.attributes.motion.setXYZW(idx,stride>0?travelled*.84+p.phase:idle,stride,idle*32,0)
+        mesh.geometry.attributes.motion.setXYZW(idx,stride>0?travelled/1.47+p.phase:idle,stride,idle*32,0)
       }else mesh.geometry.attributes.motion.setXYZW(idx,gait,stride,sway,.16*Math.sin(time*.66+p.phase)*(1-stride))
       obj.position.set(x,1.124,z);obj.rotation.set(-pi/2,0,0);obj.scale.set(1.09,.84,1);obj.updateMatrix()
       shades.setMatrixAt(si++,obj.matrix)
@@ -183,6 +190,117 @@ export function crowd(track,st,m,amount){
       if(o.instanceColor)o.instanceColor.needsUpdate=true
     }
   }
+  const local=track.sim.line.id==='2'?passers(group,st,m):null
   update(0)
-  return {group,update}
+  return {group,update(...args){update(...args);local?.(args[0])}}
+}
+// Caminantes en escaleras y pasillos, vendedores y pasajeros dentro del vagón.
+function actors(group,n,m,seed){
+  const list=catalog.slice(16).filter(Boolean),rng=random(seed+87)
+  if(!list.length)return ()=>{}
+  const meshes=new Map(),slots=[],body=new T.Object3D()
+  const shades=new T.InstancedMesh(new T.PlaneGeometry(1,1),m.shadow,n)
+  shades.userData.unique=true;shades.frustumCulled=false;group.add(shades)
+  for(let j=0;j<n;j++){
+    const model=list[(j+seed)%list.length]
+    if(!meshes.has(model)){
+      const mesh=instances(model.near,model.material,Math.ceil(n/list.length))
+      mesh.customDepthMaterial=model.depth;mesh.castShadow=true
+      group.add(mesh);meshes.set(model,mesh)
+    }
+    const mesh=meshes.get(model),id=mesh.count++
+    mesh.setColorAt(id,new T.Color().setHSL(rng(),.42,.58))
+    slots.push({mesh,id,scale:model.scale*(.94+rng()*.1),phase:rng()})
+  }
+  return (time,fn)=>{
+    const put=(j,x,y,z,angle,travel=0,walk=0,on=true,seated=false)=>{
+      const {mesh,id,scale,phase}=slots[j]
+      body.position.set(x,y,z);body.scale.setScalar(on?scale:0)
+      body.rotation.set(0,angle,0);body.updateMatrix();mesh.setMatrixAt(id,body.matrix)
+      const idle=(time*.25+phase)%1
+      mesh.geometry.attributes.motion.setXYZW(id,walk?travel/1.47+phase:idle,walk,idle*32,seated?1:0)
+      body.position.y=y+.01;body.rotation.set(-pi/2,0,0);body.scale.setScalar(on?1.05:0);body.updateMatrix();shades.setMatrixAt(j,body.matrix)
+    }
+    fn(put)
+    for(const mesh of meshes.values()){mesh.instanceMatrix.needsUpdate=true;mesh.geometry.attributes.motion.needsUpdate=true}
+    shades.instanceMatrix.needsUpdate=true
+  }
+}
+function passers(group,st,m){
+  const carts=[-64.7,-24.7,35.3,65.3]
+  const show=actors(group,34,m,st.index*11)
+  return t=>show(t,put=>{
+    carts.forEach((z,j)=>put(j,5.99,1.115,z,-pi/2+.2*Math.sin(t*.4+j)))
+    for(let k=0;k<10;k++){
+      const side=k<5?1:-1,z0=(k%5-2)*30+2.8
+      for(let j=0;j<3;j++){
+        const idx=k*3+j+4,a=((t*1.19+10*j+k*4.9+st.index)%30)
+        const entering=j!==1,d=entering?a:30-a
+        const bend=clamp((d-2.7)/1.2,0,1)
+        const x=6.45-Math.min(3.25,d)
+        const y=1.115+Math.max(0,1.06-.68*d)
+        const z=z0+(j===1?.65:-.55)+Math.max(0,d-3.25)*(j===1?-1:1)
+        const dir=-(1-bend)*pi/2*side+(j===1?pi*bend:0)
+        put(idx,-2+(x+2)*side,y,z,dir+(entering?0:pi),a,1,Math.abs(z)<87)
+      }
+    }
+  })
+}
+// Una plaza real del conteo se destina al vendedor. Entra por la segunda puerta,
+// avanza por el pasillo y baja por la primera en la estación siguiente.
+function vendedor(group,sim,m,car){
+  const pack=new Batch(),actor=actors(group,1,m,117)
+  pack.soft(m.matt,0x332d29,0,.97,-.216,.37,.435,.178)
+  pack.rim(m.paint,0xcc4e21,0,.97,-.309,.334,.398,.031)
+  for(const [y,d] of [[.91,.196],[1.094,.087]]){
+    pack.tube(m.rail,0x6d6864,0,y,-.335,d+.03,.03,d+.03,pi/2)
+    pack.tube(m.matt,0x121924,0,y,-.355,d,.033,d,pi/2)
+  }
+  for(const side of [-1,1])pack.soft(m.matt,0x4a3430,side*.137,1.246,-.142,.048,.338,.046,.32)
+  const speaker=pack.finish()
+  group.add(speaker)
+  const span=(lengthOf(sim.line.id,car-1)-1.26)/4
+  return ()=>{
+    let v=sim.vendor
+    const off=sim.i===v?.at+1&&sim.phase==='exchange'
+    const time=off?sim.stage:sim.elapsed-(v?.time??0)
+    const show=v?.car===car&&time>=0&&(sim.i===v.at||sim.i===v.at+1&&(['run','ready','opening','align','miss'].includes(sim.phase)||off&&time<2.5))
+    const travel=off?Math.min(2.8,time*1.24):Math.min(2.55+span,time*1.28)
+    const x=off?travel:Math.max(0,2.55-travel)
+    const z=.21-span*.5-(off?span:clamp(travel-2.55,0,span))
+    const stride=off?1:clamp((2.55+span-travel)*2,0,1)
+    const angle=off?pi/2:-pi/2-pi/2*clamp((travel-2.27)*2.45,0,1)+.08*Math.sin(time*2)*(1-stride)
+    actor(sim.elapsed,put=>put(0,x,1.125,z,angle,travel,stride,!!show))
+    speaker.visible=!!show
+    speaker.position.set(x,1.125+.017*stride*Math.cos(travel*8.54),z)
+    speaker.rotation.y=angle
+    return show
+  }
+}
+export function riders(group,sim,m,car){
+  const rows=seatPlan(sim.line.id,car-1).flat(),rng=random(6893+car)
+  const sit=[],stand=[]
+  for(const side of [-1,1]){
+    for(const z of rows)sit.push({side,z,order:rng()})
+    for(let j=0;j<14;j++){
+      const z=-6.61+j*1.005+side*.19
+      if(Math.abs(z-2.46)<.98||Math.abs(z-.21)<.64)continue
+      stand.push({side,z,order:rng()})
+    }
+  }
+  for(const records of [sit,stand])records.sort((a,b)=>a.order-b.order)
+  const display=actors(group,sit.length+stand.length,m,41+car*13),vendor=vendedor(group,sim,m,car)
+  return ()=>display(sim.elapsed,put=>{
+    const {count,standing}=sim.formation
+    const load=Math.max(0,Math.floor((sim.load+count-car)/count)-(vendor()?1:0))
+    const sitting=Math.min(sit.length,Math.round(load*.79))
+    const density=Math.min(1,(load-sitting)*count/standing)
+    const num=Math.min(load-sitting,Math.ceil(stand.length*Math.sqrt(density)))
+    for(const [j,{side,z}] of sit.entries()){
+      put(j,side*1.045,1.125,z,-side*pi/2,0,0,j<sitting,true)
+    }
+    for(const [j,{side,z}] of stand.entries()){
+      put(sit.length+j,side*.365,1.125,z,-side*1.35+.31*Math.sin(j*12),0,0,j<num)
+    }
+  })
 }

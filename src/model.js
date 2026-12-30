@@ -36,7 +36,35 @@ export function demand(line,st,time,dir=1){
   return Math.max(2,Math.round(hourly*share*line.headway/3600))
 }
 export const carCount=id=>id==='12'?7:['4','6'].includes(id)?6:9
-export const lengthOf=id=>id==='12'?20:16.55
+// Distancias entre enganches en m. Coches extremos un metro más largos en las series clásicas.
+export const formation=id=>{
+  const count=carCount(id),classic=count===6||!['1','2','12'].includes(id)
+  const length=count===6?99.09:count===7?140.27:classic?147.62:id==='1'?150.9:150
+  const [seated,standing]=count===6?[240,780]:count===7?[336,1139]:[360,1170]
+  return {length,count,seated,standing,capacity:seated+standing,extra:classic?1:0}
+}
+export function lengthOf(id,i){
+  const {length,count,extra}=formation(id)
+  if(i==null)return length/count
+  return (length-2*extra)/count+((i===0||i===count-1)?extra:0)
+}
+export function carCenter(id,i){
+  const {length,count,extra}=formation(id)
+  return i*(length-2*extra)/count+(i>0?extra:0)+lengthOf(id,i)/2
+}
+export function doorOffset(id,i,j){
+  return carCenter(id,i)+(j-1.5)*(lengthOf(id,i)-1.26)/4+.21
+}
+// El mismo plano posiciona las conchas rígidas y las caderas de sus ocupantes.
+export function seatPlan(id,i){
+  const len=lengthOf(id,i),span=(len-1.26)/4,wide=id==='12',rows=[]
+  for(let j=-2;j<=2;j++){
+    const count=Math.abs(j)===2?(j===-2||wide?3:2):(wide?6:5)
+    const z=j*span+.21,fit=clamp(z,-len*.5+.34+.233*(count-1),len*.5-.34-.233*(count-1))
+    rows.push(Array.from({length:count},(_,k)=>fit+(k-(count-1)/2)*.466))
+  }
+  return rows
+}
 export const steel=id=>id==='12'||id==='A'
 export class Service {
   constructor(line,from,to,start,auto=false,cab=false){
@@ -48,7 +76,8 @@ export class Service {
     this.start=start
     this.clock=start
     this.rand=random((red.indexOf(line)+1)*4099+from*314+start)
-    this.capacity=carCount(line.id)*(line.id==='12'?270:170)
+    this.formation=formation(line.id)
+    this.capacity=this.formation.capacity
     this.dest=Array(this.route.length).fill(0)
     this.auto=auto
     this.usedAuto=auto
@@ -127,7 +156,12 @@ export class Service {
     this.error=0
     this.penalty=0
   }
+  get subeVendedor(){return !this.last&&this.board>0&&this.i%4===0}
   assign(){
+    if(this.subeVendedor){
+      this.vendor={at:this.i,time:this.elapsed+(this.out?this.duration*.25:0),car:1+(this.i/4*3)%this.formation.count}
+      this.dest[this.i+1]++
+    }else if(this.vendor?.at<this.i-1)this.vendor=null
     // Cada nuevo viajero tiene una estación de destino dentro del servicio.
     let sum=0
     const weights=this.route.slice(this.i+1).map((s,j)=>{
@@ -135,7 +169,7 @@ export class Service {
       sum+=attracted*Math.min(1,(j+1)*0.42)*(s===this.route.at(-1)?1.32:1)
       return sum
     })
-    for(let j=0;j<this.board;j++) {
+    for(let j=this.subeVendedor?1:0;j<this.board;j++) {
       const ticket=this.rand()*sum
       this.dest[this.i+1+weights.findIndex(w=>w>=ticket)]++
     }
@@ -253,7 +287,9 @@ export class Service {
     const d=this.distance
     const limit=this.guidance/3.6
     const manualBrake=this.manual?this.notch<0:input.brake, traction=this.manual?this.notch>0:input.go
-    const safe=Math.sqrt(Math.max(0,2*1.06*(d-0.16)))
+    const zone=this.climate?.tipo==='lluvia'&&this.profile.track.area(this.x)
+    const wet=zone&&!zone.tunnel&&!zone.platform
+    const safe=Math.sqrt(Math.max(0,2*(wet?.95:1.06)*(d-0.16)))
     let a=manualBrake?-1.19:traction?1.15:-0.043-this.speed*0.0016
     if(this.manual){
       if(this.notch>0)a=1.15*this.notch/5
@@ -271,6 +307,7 @@ export class Service {
       if(d<1.3)a=-1.03
       if(d<3.3&&this.speed<0.25){this.arrive();return}
     }
+    if(wet&&!this.brakeLock)a*=a>0?.86:.92
     if(this.emergency>0){a=-1.55; this.emergency=Math.max(0,this.emergency-dt)}
     if(this.speed>=limit&&a>0)a=0
     if(this.speed>limit+.15&&d>=42)a=Math.min(a,-.95)

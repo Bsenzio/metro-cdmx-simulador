@@ -1,6 +1,8 @@
 import {T,Batch,sign,pi,position} from './materials.js'
-import {carCount,lengthOf,steel,random} from './model.js'
+import {carCount,lengthOf,carCenter,steel,random} from './model.js'
 
+import {stock} from './tv.js'
+import {metro} from './simbolos.js'
 function fascia(dest){
   return sign((g,w,h)=>{
     const grad=g.createLinearGradient(0,0,0,h)
@@ -62,7 +64,7 @@ function glazing(seed){
 }
 function cabin(group,z,m,orange){
   const rect=new T.Shape()
-  const x=-1.29,y=.69,w=2.58,h=2.96,r=.22
+  const x=-1.29,y=.69,w=2.58,h=2.96,r=.345
   rect.moveTo(x+r,y);rect.lineTo(x+w-r,y);rect.quadraticCurveTo(x+w,y,x+w,y+r)
   rect.lineTo(x+w,y+h-r);rect.quadraticCurveTo(x+w,y+h,x+w-r,y+h)
   rect.lineTo(x+r,y+h);rect.quadraticCurveTo(x,y+h,x,y+h-r)
@@ -75,19 +77,35 @@ function cabin(group,z,m,orange){
   group.add(front)
 }
 export function train(line,dest,m,opposite=false){
-  const len=lengthOf(line.id), fer=steel(line.id), count=carCount(line.id)
+  const fer=steel(line.id), count=carCount(line.id)
   const group=new T.Group(),cars=[]
   const front=fascia(dest),windows=[glazing(13),glazing(79),glazing(49)]
-  const orange=fer?0xec521a:0xf34c0a
+  const interior=sign((g,w,h)=>{
+    const gradient=g.createLinearGradient(0,0,0,h)
+    for(const [p,c] of [[0,'#726655'],[.25,'#cebfa1'],[.67,'#75634d'],[.68,'#45382f'],[1,'#171b1d']])gradient.addColorStop(p,c)
+    g.fillStyle=gradient;g.fillRect(0,0,w,h)
+    g.fillStyle='#fff2bb';g.fillRect(0,32,w,14)
+    for(const x of [0,141]){
+      g.fillStyle='#282a28';g.fillRect(x,97,116,164)
+      g.fillStyle='#414345';g.fillRect(x+8,105,100,142)
+      g.fillStyle='#d84915';g.fillRect(x,273,115,34)
+    }
+    for(const x of [23,215]){
+      g.fillStyle='#353b37';g.fillRect(x,48,9,287);g.fillStyle='#d3cabb';g.fillRect(x+3,49,3,285)
+    }
+  },256,384,true)
+  const insignia=sign((g,w,h)=>{if(metro.naturalWidth)g.drawImage(metro,0,0,w,h)},256,256)
+  const kind=stock(line.id)
+  const orange=kind==='clásico'?0xe26625:kind==='nuevo'?0xf24f10:0xf34c0a
   for(let i=0;i<count;i++){
-    const first=i===0,span=(len-1.26)/4, nose=-len/2+.16
+    const len=lengthOf(line.id,i),first=i===0,span=(len-1.26)/4, nose=-len/2+.16
     const b=new Batch(),left=new Batch(),right=new Batch()
     const box=(...a)=>b.box(...a)
     const long=len-(first?1.08:.62)
-    box(m.paint,orange,0,2.21,first?.23:0,2.55,2.79,long)
+    b.soft(m.paint,orange,0,2.21,first?.23:0,2.55,2.79,long)
     box(m.metal,0x4c5052,0,.65,0,2.17,.39,len-1.36)
-    box(m.metal,0x827a6e,0,3.58,0,2.29,.18,len-.68)
-    box(m.worn,0xb6afa3,0,3.79,.3,1.66,.31,len*.49)
+    b.soft(m.metal,0x827a6e,0,3.58,0,2.29,.18,len-.68)
+    b.soft(m.worn,0xb6afa3,0,3.674,.3,1.66,.136,len*.49)
     box(m.matt,0x27282a,0,2.1,len/2-.21,2.12,2.45,.69)
     b.face(m.shadow,0xffffff,0,.34,0,4.45,len*1.3,0,-pi/2)
     for(const z of [-len*.33,len*.33]){
@@ -99,6 +117,14 @@ export function train(line,dest,m,opposite=false){
     }
     for(const side of [-1,1]){
       const rot=side*pi/2
+      if(kind==='clásico'){
+        box(m.metal,0xa4a6a1,side*1.282,1.013,0,.026,.274,len-1.17)
+        for(let h=0;h<3;h++)box(m.worn,0x913b17,side*1.296,1.243+h*.047,0,.018,.021,len-1.18)
+      }else if(kind==='nuevo'){
+        box(m.paint,0x21292f,side*1.292,3.218,0,.043,.248,len-1.26)
+        box(m.paint,0xece9de,side*1.296,1.074,0,.046,.193,len-1.23)
+      }
+      b.face(insignia,0xffffff,side*1.336,1.589,0,.435,.435,rot)
       box(m.paint,0x303234,1.269*side,2.62,.27,.026,1.29,len-1.17)
       box(m.rail,0xcdcecd,1.278*side,1.08,.25,.042,.07,len-1.08)
       box(m.paint,fer?0xe9e6cd:0xe93904,1.285*side,1.36,.21,.024,.17,len-1.26)
@@ -106,6 +132,7 @@ export function train(line,dest,m,opposite=false){
         const z=(j-1.5)*span+.21
         const w=span-1.81
         box(m.matt,0x242524,side*1.286,2.149,z,.047,2.21,1.47)
+        b.face(interior,0xffffff,side*1.312,2.17,z,1.34,2.1,rot)
         if(j<3){
           const center=z+span/2
           box(m.rail,0x8e8f8d,side*1.288,2.53,center,.034,1.21,w+.1)
@@ -119,7 +146,7 @@ export function train(line,dest,m,opposite=false){
           const y=z+sign*.347
           const sx=side*1.329
           doors.box(m.paint,0xd0c7b7,sx,2.15,y,.048,2.13,.685)
-          doors.box(m.paint,0x24292b,sx*1.022,2.535,y,.025,1.067,.53)
+          doors.soft(m.paint,0x24292b,sx*1.022,2.535,y,.025,1.067,.53)
           doors.face(windows[j%3],0xccccbb,sx*1.037,2.541,y,.46,.971,rot)
           doors.box(m.metal,0x3b4042,sx*1.019,2.158,z+sign*.018,.028,2.06,.028)
         }
@@ -145,37 +172,40 @@ export function train(line,dest,m,opposite=false){
         b.tube(m.rail,0x99867b,side*.381,.687,z-.197,.05,.29,.05,pi/2)
         b.tube(m.matt,0x25262b,side*.478,.476,z-.122,.059,.39,.06,0,0,side*.22)
       }
-      box(m.paint,0x212227,0,2.53,z,2.37,1.82,.069)
+      b.soft(m.paint,0x212227,0,2.53,z,2.37,1.82,.069)
       b.face(front,0xffffff,0,2.644,z-.048,2.258,1.435,pi)
-      box(m.paint,0x272623,0,1.66,z,2.28,.383,.08)
+      b.soft(m.paint,0x272623,0,1.66,z,2.28,.383,.08)
       for(const side of [-1,1]){
         b.tube(m.rail,0x93989a,side*.911,1.69,z-.056,.3,.082,.3,pi/2)
         b.tube(m.lamp,0xfffbd8,side*.911,1.69,z-.1,.209,.068,.209,pi/2)
+        b.tube(m.rail,0x858a8f,side*.661,1.684,z-.07,.192,.07,.192,pi/2)
+        b.tube(m.lamp,0xffdd96,side*.661,1.684,z-.11,.133,.08,.133,pi/2)
         b.face(m.glow,0xffda88,side*.911,1.69,z-.182,1.44,1.44,pi)
         box(m.matt,0x1c1b1a,side*.92,.87,z,.48,.596,.082)
         b.tube(m.matt,0x262525,side*.92,.643,z+.213,.658,.413,.65,0,0,pi/2)
         box(m.rail,0xb0a9a1,side*.564,.74,z-.021,.069,.42,.078)
-        box(m.lamp,0xdf1c08,side*.59,1.72,z-.054,.231,.047,.013)
+        b.rim(m.lamp,0xd13419,side*.435,1.64,z-.054,.173,.044,.02)
       }
-      box(m.metal,0x34302d,0,.71,z-.151,.49,.32,.589)
-      box(m.metal,0x453e34,0,.72,z-.44,.63,.41,.115)
+      b.rim(m.metal,0x34302d,0,.71,z-.151,.49,.32,.589)
+      b.soft(m.metal,0x453e34,0,.72,z-.44,.63,.41,.115)
       box(m.metal,0x74695c,0,.734,z-.515,.52,.3,.078)
       b.tube(m.matt,0x171a1d,0,.744,z-.588,.211,.16,.211,pi/2)
       for(const dx of [-.185,.185])for(const y of [.64,.815])b.tube(m.rail,0x9c907f,dx,y,z-.562,.048,.041,.048,pi/2)
-      for(const dx of [-.1,0,.1])box(m.paint,0xfff5dc,dx,1.261,z-.044,.052,.29,.044)
-      box(m.paint,0xfff5dc,0,1.382,z-.043,.242,.038,.044)
+      b.face(insignia,0xffffff,0,1.252,z-.081,.397,.397,pi)
       box(m.paint,0x762217,0,1.013,z-.021,2.42,.019,.052)
     }
     const car=b.finish()
     if(first)cabin(car,nose,m,orange)
     const a=left.finish(),c=right.finish()
     car.add(a,c)
+    // Ancho exterior de caja (2.50 m) y envolvente superior (3.60 m sobre rodamiento).
+    car.scale.x=2.5/2.55
     cars.push({car,a,c})
     group.add(car)
   }
   return {group,update(track,s,door){
     cars.forEach(({car,a,c},i)=>{
-      const mid=s+(opposite?1:-1)*(i+.5)*len
+      const mid=s+(opposite?1:-1)*carCenter(line.id,i)
       const f=track.frame(mid)
       position(car,f,opposite?-4:0,0,opposite?pi:0)
       if(opposite)car.rotation.x=-f.pitch
