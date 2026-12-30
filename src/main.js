@@ -1,6 +1,6 @@
 import { $,icon,drawIcons,setLine,strip,popup,help,credits,mapDialog,trip } from './ui.js?v=403'
 import {newsAt,stories,temas} from './tv.js'
-import {central} from './central.js'
+import {central} from './central.js?v=412'
 import {album} from './album.js?v=403'
 import {prepareArt} from './arte.js'
 import {clima,estado} from './clima.js'
@@ -20,7 +20,7 @@ drawIcons()
 let high=matchMedia('(min-width: 800px)').matches
 const today=new Intl.DateTimeFormat('sv-SE',{timeZone:'America/Mexico_City'}).format(new Date())
 let fecha=today,weather='auto'
-$('dispatch').onclick=()=>central(line,+$('time').value,audio)
+$('dispatch').onclick=()=>central(line,+$('time').value,audio,clima(fecha,weather).tipo)
 $('album').onclick=()=>album(line,+$('from').value)
 function showSky(){
   const actual=clima(fecha,weather)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {Turno,rumbo,destino} from '../src/despacho.js'
+import {Turno,rumbo,destino,averias} from '../src/despacho.js'
 import {red,carCenter,lengthOf,seatPlan,formation,doorOffset,Service} from '../src/model.js'
 import {reseñas,inauguracion} from '../datos/historia.js'
 test('163 nombres, 195 fechas y enlaces a las fuentes',()=>{
@@ -45,6 +45,11 @@ test('Prioridad hasta la estación indicada y retención a la llegada',()=>{
   for(let i=0;i<4;i++)s.step()
   assert.equal(destino(t),x)
   assert.ok(t.hold)
+  // El tren que va adelante debe liberar el tramo antes de la salida.
+  for(let k=0;k<12&&s.blocked(t);k++){
+    assert.equal(s.action(t,'go'),false)
+    s.step()
+  }
   assert.ok(s.action(t,'go'))
 })
 test('Falla sin atender, protección de vía y fin del turno',()=>{
@@ -60,18 +65,85 @@ test('Falla sin atender, protección de vía y fin del turno',()=>{
   assert.equal(s.end,'interrumpido')
   assert.equal(s.late,2)
 })
-test('Sin colisiones al regular 12 trenes y resolver los siete avisos',()=>{
-  for(const l of red)for(let seed=0;seed<5;seed++){
-    const s=new Turno(l,seed)
+test('Todas las líneas atienden reportes y los dos sentidos conservan su separación',()=>{
+  for(const line of red)for(let seed=0;seed<5;seed++){
+    const s=new Turno(line,seed)
+    assert.equal(s.lines[0],line)
+    assert.equal(new Set(s.lines.map(l=>l.id)).size,12)
+    assert.equal(s.groups.reduce((n,g)=>n+g.stops.length,0),195)
+    assert.equal(new Set(s.trains.map(t=>t.id)).size,s.trains.length)
     for(let i=0;i<s.duration;i++){
       s.step()
       for(const t of s.alerts)s.action(t,t.fault.ready?'go':'assist')
-      assert.equal(new Set(s.trains.map(t=>t.line.id+':'+t.pos)).size,12)
+      assert.equal(new Set(s.trains.map(t=>t.line.id+':'+t.pos)).size,s.trains.length)
+      assert(s.trains.every(t=>t.load>=0&&t.load<=t.capacity))
     }
     assert.equal(s.end,'completo')
-    assert.equal(s.fixed,7)
+    assert.equal(s.fixed,12)
+    assert.equal(s.visited.size,12)
+    assert(s.groups.every(g=>g.fixed===1&&g.arrivals>0))
   }
 })
+test('La flota cambia con la hora y todos los trenes pueden recibir órdenes',()=>{
+  const a=new Turno(red[10],27,{hour:8*3600}),b=new Turno(red[10],27,{hour:23*3600})
+  assert(a.trains.length>b.trains.length)
+  assert.equal(a.trains.length,175)
+  assert.equal(a.lines[0].id,'B')
+  assert(a.lines.some(l=>l.id==='A'))
+  for(const t of a.trains){
+    assert(a.action(t,'stop'))
+    assert(t.hold)
+    assert(a.action(t,'go'))
+    assert(!t.hold)
+  }
+})
+test('El turno intenso permite llamadas simultáneas y penaliza una mesa equivocada',()=>{
+  for(let seed=1;seed<=15;seed++){
+    const s=new Turno(red[seed%12],seed,{mode:'pico',weather:'lluvia'})
+    let overlap=false
+    for(let i=0;i<s.duration;i++){
+      s.step()
+      if(s.time===2){
+        const t=s.alerts[0]
+        s.score=80
+        assert(!s.action(t,'assist','Salud'))
+        assert(!s.action(t,'assist','Taller'))
+        assert.equal(s.score,68)
+      }
+      if(s.alerts.length>=2)overlap=true
+      for(const t of s.alerts)s.action(t,t.fault.ready?'go':'assist',averias[t.fault.kind][4])
+    }
+    assert.equal(s.end,'completo')
+    assert.equal(s.fixed,24)
+    assert(s.groups.every(g=>g.fixed===2))
+    assert.equal(s.late,0)
+    assert(overlap)
+  }
+})
+test('Guardia continua mantiene las doce líneas después de varias rondas',()=>{
+  const s=new Turno(red.at(-1),10,{mode:'libre'})
+  for(let i=0;i<570;i++){
+    s.step()
+    for(const u of s.alerts)s.action(u,u.fault.ready?'go':'assist')
+  }
+  assert(!s.end&&s.reported>36)
+  assert(s.groups.every(g=>g.fixed>=3))
+})
+test('La lluvia retrasa la marcha en tramos exteriores y activa reportes de desagüe',()=>{
+  const a=new Turno(red[3],12,{weather:'sol'}),b=new Turno(red[3],12,{weather:'lluvia'})
+  a.move(a.trains[0]);b.move(b.trains[0])
+  assert(b.trains[0].due>a.trains[0].due)
+  let water=false
+  for(let i=0;i<140;i++){
+    b.step()
+    for(const t of b.alerts){
+      if(t.fault.kind===12){water=true;assert.notEqual(t.stops[destino(t)].h,'U')}
+      b.action(t,t.fault.ready?'go':'assist')
+    }
+  }
+  assert(water)
+})
+
 test('El vendedor ocupa una plaza, cambia de carro y baja en la siguiente estación',()=>{
   const s=new Service(red[1],0,9,8*3600,true)
   const seen=[]

@@ -4,6 +4,8 @@ Extrae la carpeta completa y abre MetroCDMX.exe. El ejecutable no está firmado.
 
 Elige la Línea 2, selecciona Bellas Artes y Allende y prueba el modo Automática. Pulsa C para cambiar de cámara, V para elegir una vista, J y K para cambiar de carro e I para ocultar los indicadores. Abre Cómo jugar para consultar los mandos manuales.
 
+En Control Central elige Toda la red, Turno intenso o Guardia continua. Las 12 líneas avanzan al mismo tiempo. Toca una alerta, solicita apoyo y autoriza la salida cuando el tramo esté libre.
+
 Si el juego no abre, revisa los requisitos de tu equipo. Necesitas Windows de 64 bits con aceleración gráfica y el componente de visualización de páginas de Windows.
 
 Juega también en tu navegador
