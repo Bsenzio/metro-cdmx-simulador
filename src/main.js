@@ -1,4 +1,5 @@
 import { $,icon,drawIcons,setLine,strip,popup,help,credits,mapDialog,trip } from './ui.js'
+import {newsAt,stories,temas} from './tv.js'
 import {central} from './central.js'
 import {album} from './album.js'
 import {prepareArt} from './arte.js'
@@ -235,6 +236,32 @@ function menu(){
   $('game').hidden=true;$('home').hidden=false
   $('start').disabled=false
 }
+function tvReader(){
+  if(!sim||sim.phase==='end')return
+  if(!paused)freeze()
+  let n=0
+  popup('TV Andén',`<div class="air-panel">
+    <div class="air-brand"><b>★ NOTICIAS</b><span id="airIndex"></span></div>
+    <div class="air-story" aria-live="polite">
+      <img id="airMovie" alt="" width="256" height="256">
+      <div><h3 id="airHeadline"></h3><p id="airCopy"></p></div>
+    </div>
+    <div class="air-ribbon">L${sim.line.id} &nbsp; • &nbsp; ${sim.current.n} &nbsp; • &nbsp; ${clock(sim.clock,false)}</div>
+    </div>
+    <div class="album-nav"><button class="option" id="airBack">‹ Anterior</button><button class="option" id="airNext">Otra noticia ›</button></div>
+    <button class="primary" id="airClose">Volver al tren</button>`)
+  function display(){
+    const [headline,copy,channel]=newsAt(sim,n)
+    $('airMovie').src='assets/tv/'+temas[channel]+'.gif'
+    text('airHeadline',headline);text('airCopy',copy)
+    text('airIndex',n===0?'EN PANTALLA':(n+1)+' / '+stories.length)
+    $('airBack').disabled=n===0;$('airNext').disabled=n===stories.length-1
+  }
+  $('airNext').onclick=()=>{n++;display()}
+  $('airBack').onclick=()=>{n--;display()}
+  $('airClose').onclick=()=>$('modal').close()
+  display()
+}
 function pause(){
   if(!sim||paused)return
   freeze()
@@ -242,6 +269,7 @@ function pause(){
     <div class="minor"><b>L${line.id}</b>${sim.route[0].n} → ${sim.route.at(-1).n}</div>
     <p>${fmt(sim.served)} pasajeros en destino · ${sim.points} puntos<br>${sim.formation.count} carros · ${sim.formation.length.toFixed(2)} m · ${sim.formation.seated} asientos · ${fmt(sim.capacity)} plazas</p>
     <button class="primary" id="resume">${icon('play')} Continuar</button>
+    <button class="option" id="airOpen">${icon('camera')} Ver noticias de TV Andén · B</button>
     <button class="option" id="inAlbum">${icon('book')} Historia de la estación</button>
     <button class="option" id="help">${icon('book')} Cómo jugar</button>
     <button class="option" id="follow">${icon('camera')} ${world.follow?'Fijar vista actual':'Alternar entre andén y cabina'}</button>
@@ -250,6 +278,7 @@ function pause(){
     <button class="option" id="quality">${icon('settings')} Gráficos · ${high?'Alta':'Ligera'}</button>
     <button class="option" id="fullscreen">${icon('full')} Pantalla completa</button>
     <button class="option" id="quit">Terminar y volver al menú</button>`)
+  $('airOpen').onclick=tvReader
   $('inAlbum').onclick=()=>album(line,sim.current.index)
   $('resume').onclick=()=>$('modal').close()
   $('help').onclick=help
@@ -357,7 +386,7 @@ window.addEventListener('keydown',e=>{
     e.preventDefault()
     if(!e.repeat)drive(keys[e.code],true)
   }else{
-    const act={KeyQ:confirm,KeyH:horn,KeyN:neutral,KeyE:door,KeyA:toggleAuto,KeyM:timetable,KeyC:camera,KeyV:views,KeyI:hudToggle,KeyJ:()=>selectCar(-1),KeyK:()=>selectCar(1),KeyT:changeRate,Escape:pause,KeyP:pause,Space:emergency}[e.code]
+    const act={KeyB:tvReader,KeyQ:confirm,KeyH:horn,KeyN:neutral,KeyE:door,KeyA:toggleAuto,KeyM:timetable,KeyC:camera,KeyV:views,KeyI:hudToggle,KeyJ:()=>selectCar(-1),KeyK:()=>selectCar(1),KeyT:changeRate,Escape:pause,KeyP:pause,Space:emergency}[e.code]
     if(act){e.preventDefault();if(!e.repeat)act()}
   }
 })

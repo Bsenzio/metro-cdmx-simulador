@@ -87,3 +87,33 @@ test('El vendedor ocupa una plaza, cambia de carro y baja en la siguiente estaci
   assert.deepEqual(seen,[[0,1],[4,4],[8,7]])
   assert.equal(s.load,0)
 })
+
+import {newsAt,stories,temas} from '../src/tv.js'
+import {readFileSync} from 'node:fs'
+test('TV Andén emite 100 notas sin repetir ni encadenar un mismo tema',()=>{
+  assert.equal(temas.length,10)
+  assert.equal(new Set(stories.map(n=>n[0])).size,100)
+  for(const name of temas){
+    const gif=readFileSync('assets/tv/'+name+'.gif')
+    assert.equal(gif.subarray(0,6).toString(),'GIF89a')
+    assert.ok(gif.includes(Buffer.from('NETSCAPE2.0')))
+  }
+  for(let seed=0;seed<50;seed++){
+    const sim={elapsed:0,tvSeed:seed}
+    let prior=-1
+    for(let cycle=0;cycle<3;cycle++){
+      const titles=new Set()
+      for(let k=0;k<100;k++){
+        sim.elapsed=(cycle*100+k)*16
+        const [headline,body,topic]=newsAt(sim)
+        assert.notEqual(topic,prior)
+        assert.ok(temas[topic]&&body)
+        prior=topic
+        titles.add(headline)
+        assert.equal(newsAt(sim)[0],headline)
+      }
+      assert.equal(titles.size,100)
+      assert.equal(new Set(Array.from({length:100},(_,i)=>newsAt(sim,i)[0])).size,100)
+    }
+  }
+})

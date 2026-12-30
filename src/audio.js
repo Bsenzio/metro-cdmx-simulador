@@ -196,7 +196,7 @@ export class AudioTrain{
     }else if(now>=this.nextTalk){
       if(onboard||cab){
         lines=stock(s.line.id)!=='clásico'&&(cab||Math.floor(s.elapsed/16)%2===0)?
-          ['Estas son las noticias. En vivo desde el andén. '+newsAt(s).join('. ')]:onboard?chatter[(s.i+Math.floor(s.elapsed/16))%chatter.length]:[]
+          ['Estas son las noticias. En vivo desde el andén. '+newsAt(s).slice(0,2).join('. ')]:onboard?chatter[(s.i+Math.floor(s.elapsed/16))%chatter.length]:[]
       }
     }
     if(!lines.length)return

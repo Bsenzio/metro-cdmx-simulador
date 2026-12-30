@@ -1,6 +1,6 @@
 # Metro Ciudad de México
 
-[Presentación en tres idiomas y videos](https://bsenzio.github.io/metro-cdmx-simulador/metrosimcdmx/) · [Windows x64](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.3.0/Metro-CDMX-Windows-x64.zip) · [**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
+[Presentación en tres idiomas y videos](https://bsenzio.github.io/metro-cdmx-simulador/metrosimcdmx/) · [Windows x64](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.3.1/Metro-CDMX-Windows-x64.zip) · [**Jugar en el navegador**](https://bsenzio.github.io/metro-cdmx-simulador/) · [Red y datos](datos/) · [Procedencia de los recursos](FUENTES.md)
 
 Conduce en las 12 líneas de la red. Elige dos estaciones de la misma línea, el sentido y la hora. Tu objetivo es dejar a cada pasajero en su destino, respetar los límites y frenar junto a la marca del andén.
 
@@ -11,6 +11,10 @@ Conduce en las 12 líneas de la red. Elige dos estaciones de la misma línea, el
 - **Conducir** permite elegir estaciones, hora y línea. La carga a bordo se compara con las plazas del tren. El menú de pausa muestra carros, longitud, asientos y aforo. Para ahorrar memoria se dibuja una muestra de la gente de pie. Las poses de los viajeros sentados se adaptan a las filas de butacas.
 - **Control Central** combina la línea seleccionada y otras dos. Regula doce trenes, atiende avisos y decide dónde retener un tren o cuándo autorizar su salida. Un turno dura 112 segundos. Tienes 22 segundos por incidente. Dos avisos vencidos provocan el cierre anticipado del turno. La rueda de prensa y los operadores son personajes ficticios ilustrados. La simulación está acelerada y simplificada para jugar.
 - **Historias** reúne 163 notas con enlaces de lectura, las fechas de inauguración por línea y 24 postales individuales de la Línea 2. También puedes abrir la ficha de la estación desde la pausa.
+
+## TV Andén
+
+Pulsa **B** o elige **Ver noticias de TV Andén** desde la pausa para ampliar la noticia de la televisión. Las pantallas alternan cien notas de ficción con diez animaciones. Al iniciar el viaje se barajan tanto los temas como los titulares. Cada noticia dura 16 segundos de juego. La televisión del tren usa los mismos fotogramas vectoriales que los GIF del visor para mantener el movimiento sincronizado con el reloj del juego.
 
 ## La bocina del vendedor
 
