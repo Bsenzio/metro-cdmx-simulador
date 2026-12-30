@@ -1,7 +1,7 @@
-import { $,icon,drawIcons,setLine,strip,popup,help,credits,mapDialog,trip } from './ui.js'
+import { $,icon,drawIcons,setLine,strip,popup,help,credits,mapDialog,trip } from './ui.js?v=403'
 import {newsAt,stories,temas} from './tv.js'
 import {central} from './central.js'
-import {album} from './album.js'
+import {album} from './album.js?v=403'
 import {prepareArt} from './arte.js'
 import {clima,estado} from './clima.js'
 import {pictogram} from './simbolos.js'
@@ -9,6 +9,7 @@ import { Service,red,km,clock,pad,intensity,clamp,carCount } from './model.js'
 import { World,cameras } from './world.js'
 import {preparePeople} from './people.js'
 import { AudioTrain } from './audio.js'
+import {formulario,activarMonto} from './cafecito.js'
 const audio=new AudioTrain()
 let world,sim,line=red[1],rate=1,paused=false,prior=0
 const input={brake:false,go:false}
@@ -87,22 +88,8 @@ $('paSetup').onclick=()=>{
 }
 $('cafe').onclick=()=>{
   try{audio.tip()}catch{}
-  popup('¡Échame la mano!',`<p>Ahí lo que guste cooperar, marchante. Tu cafecito ayuda a seguir construyendo el simulador.</p>
-    <form id="donar" action="https://www.paypal.com/cgi-bin/webscr" target="_blank" rel="noopener noreferrer" method="post">
-      <input type="hidden" name="cmd" value="_donations">
-      <input type="hidden" name="business" value="b.senzio@senzio-tek.com">
-      <input type="hidden" name="currency_code" value="MXN">
-      <input type="hidden" name="item_name" value="Apoyo voluntario a Metro Ciudad de México · Simulador independiente">
-      <div class="coins">${[20,40,100,200].map(n=>'<button type="button" data-amount="'+n+'">$'+n+'</button>').join('')}</div>
-      <label>Tu aportación en pesos mexicanos (MXN)<input name="amount" id="amount" type="number" min="1" step="1" required inputmode="numeric" placeholder="Otra cantidad en pesos"></label>
-      <p>Destinatario en PayPal<br><b>b.senzio@senzio-tek.com</b></p>
-      <p>El juego es gratis. La aportación es para el desarrollador independiente. Revisa el destinatario y el monto antes de confirmar en PayPal.</p>
-      <button class="primary" type="submit">Continuar en PayPal ↗</button>
-    </form>`)
-  const buttons=[...$('donar').querySelectorAll('[data-amount]')]
-  const paint=()=>buttons.forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.amount)===Number($('amount').value)))
-  for(const b of buttons)b.onclick=()=>{$('amount').value=b.dataset.amount;paint()}
-  $('amount').oninput=paint
+  popup('¡Échame la mano!',formulario())
+  activarMonto($('donar'))
 }
 const enabled=cameras.map(()=>true)
 function hudToggle(){
@@ -567,7 +554,7 @@ async function start(){
   }catch(error){
     console.error(error)
     menu()
-    popup('No se pudo iniciar', '<p>Comprueba la conexión y la aceleración gráfica de WebGL 2. Prueba el perfil Ligera si tu equipo tiene poca memoria gráfica.</p>')
+    popup('No se pudo iniciar', '<p>Comprueba la conexión y la aceleración gráfica del navegador. Prueba el perfil Ligera si tu equipo tiene poca memoria gráfica.</p>')
   }finally{
     $('loading').hidden=true
     $('start').disabled=false

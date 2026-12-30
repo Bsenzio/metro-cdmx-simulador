@@ -8,7 +8,7 @@ using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Reflection;
 [assembly: AssemblyTitle("Metro Ciudad de México")]
-[assembly: AssemblyVersion("0.3.0.0")]
+[assembly: AssemblyVersion("0.4.0.0")]
 public sealed class Metro : Form {
     readonly WebView2 browser = new WebView2();
     readonly bool test;
@@ -17,7 +17,7 @@ public sealed class Metro : Form {
     static string origin = "https://metro-cdmx.example/";
     public Metro(bool check) {
         test=check;
-        Text="Metro Ciudad de México   •   Simulador independiente";
+        Text="Metro Ciudad de México";
         ClientSize=new Size(1280,760);
         MinimumSize=new Size(620,460);
         StartPosition=FormStartPosition.CenterScreen;
@@ -49,9 +49,9 @@ public sealed class Metro : Form {
                 e.Handled=true;
                 Uri target;
                 if(Uri.TryCreate(e.Uri,UriKind.Absolute,out target)&&target.Scheme=="https"&&
-                    (target.Host=="www.paypal.com"||target.Host=="github.com"||target.Host=="datos.cdmx.gob.mx"||
+                    (target.Host=="www.paypal.com"||target.Host=="datos.cdmx.gob.mx"||
                     target.Host=="commons.wikimedia.org"||target.Host=="www.youtube.com"||
-                    (target.Host=="bsenzio.github.io"&&target.AbsolutePath=="/metro-cdmx-simulador/atlas.html")||
+                    (target.Host=="bsenzio-savinob.com"&&target.AbsolutePath=="/assets/games/metrosimcdmx/jugar/atlas.html")||
                     target.Host=="es.wikipedia.org"||target.Host=="metro.cdmx.gob.mx"||target.Host=="mexicocity.cdmx.gob.mx"))
                     Process.Start(new ProcessStartInfo(target.AbsoluteUri){UseShellExecute=true});
             };

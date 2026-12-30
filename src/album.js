@@ -15,8 +15,8 @@ export function album(line,index){
     const st=line.stations[index],name=st.n
     const view=visuales[line.id]?.[index]
     const link=(href,title)=>'<a href="'+href+'" target="_blank" rel="noopener noreferrer">'+title+' ↗</a>'
-    const refs=view?'<p><b>En la maqueta</b> · '+view.nota+'.</p>'+
-      link((location.hostname==='metro-cdmx.example'?'https://bsenzio.github.io/metro-cdmx-simulador/':'')+'atlas.html#'+line.id,'Atlas de andenes')+link(view.foto,'Foto · '+view.vista)+link(view.video,line.id==='8'?'Video en esta parada':'Recorrido de la línea')+
+    const refs=view?'<p><b>En el andén</b> · '+view.nota+'.</p>'+
+      link((location.hostname==='metro-cdmx.example'?'https://bsenzio-savinob.com/assets/games/metrosimcdmx/jugar/':'')+'atlas.html#'+line.id,'Atlas de andenes')+link(view.foto,'Foto · '+view.vista)+link(view.video,line.id==='8'?'Video en esta parada':'Recorrido de la línea')+
       (view.local?link(view.local,'Video local'):''):''
     const [note,url]=reseñas[name]
     const history=red.filter(l=>l.stations.some(v=>v.n===name)).map(l=>{

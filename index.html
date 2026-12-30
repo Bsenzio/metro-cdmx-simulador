@@ -5,7 +5,7 @@
 <title>Metro Ciudad de México · Conducción y Control Central</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1014">
-<meta name="description" content="Conduce un tren del Metro de la Ciudad de México. Elige entre 12 líneas, recoge pasajeros y llega a tiempo. Simulador 3D independiente.">
+<meta name="description" content="Conduce un tren del Metro de la Ciudad de México. Elige entre 12 líneas, recoge pasajeros y llega a tiempo. Ponte al mando en la Línea 2.">
 <link rel="icon" href="assets/metro.svg">
 <link rel="preload" href="assets/portada-mexa.png" as="image">
 <link rel="stylesheet" href="estilo.css">
@@ -16,7 +16,7 @@
 <section id="pcc" hidden aria-label="Control Central"></section>
 <section id="home">
   <header>
-    <div class="brand"><img src="assets/metro.svg" alt="" width="41" height="41"><span>METRO CDMX<small>Simulador independiente</small></span></div>
+    <div class="brand"><img src="assets/metro.svg" alt="" width="41" height="41"><span>METRO CDMX<small>Ciudad de México</small></span></div>
     <nav>
       <button class="soft" id="graphics" title="Calidad gráfica" aria-label="Calidad gráfica"><i data-i="settings"></i><span id="qualityTag">Alta</span></button>
       <button class="soft help" aria-label="Cómo jugar"><i data-i="book"></i><span>Cómo jugar</span></button>
@@ -47,7 +47,7 @@
       <button class="primary" id="start"><span>Iniciar recorrido</span><i data-i="arrow"></i></button>
     </div>
   </main>
-  <footer><div><button id="credits">Datos y créditos <i data-i="info"></i></button><button id="paSetup">Voz y avisos <i data-i="audio"></i></button></div>
+  <footer><div><button id="credits">Datos de la red <i data-i="info"></i></button><button id="paSetup">Voz y avisos <i data-i="audio"></i></button></div>
     <button id="cafe"><svg viewBox="0 0 44 42" fill="none" stroke="currentColor" stroke-width="2.7" stroke-linecap="round"><path d="M5 13h26v9q0 12-13 12T5 22Z" fill="#fff0b4"/><path d="M31 15q10-2 9 5t-10 6M3 37h34M12 9Q7 5 12 2m7 7q-5-4 0-7m7 7q-5-4 0-7"/><path d="M6 21h24M7 26h22" stroke="#d74f29"/></svg><span>¡Invítame un cafecito!<small>Ahí lo que guste cooperar, marchante</small></span></button></footer>
 </section>
 
@@ -119,6 +119,6 @@
 </section>
 <div id="loading" hidden><img src="assets/metro.svg" alt="" width="66"><h2>Preparando el tren</h2><p id="loadingName"></p><div></div></div>
 <dialog id="modal"><div id="dialogBody"></div></dialog>
-<script type="module" src="src/main.js"></script>
+<script type="module" src="src/main.js?v=403"></script>
 </body>
 </html>
