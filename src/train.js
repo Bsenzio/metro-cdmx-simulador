@@ -1,5 +1,6 @@
 import {T,Batch,sign,pi,position} from './materials.js'
-import {carCount,lengthOf,carCenter,steel,random} from './model.js'
+import {soporte,puerta,anillas} from './apoyos.js'
+import {carCount,seatPlan,lengthOf,carCenter,steel,random} from './model.js'
 
 import {stock} from './tv.js'
 import {metro} from './simbolos.js'
@@ -41,27 +42,7 @@ function fascia(dest){
     g.fillStyle='#ebf2fa';g.font='32px monospace';g.fillText('0632',923,568)
   },1024,624,true)
 }
-function glazing(seed){
-  const rand=random(seed)
-  return sign((g,w,h)=>{
-    const sky=g.createLinearGradient(0,0,0,h)
-    sky.addColorStop(0,'#403d35');sky.addColorStop(.1,'#ffe6af');sky.addColorStop(.22,'#b5afa2');sky.addColorStop(.47,'#6c756e');sky.addColorStop(1,'#263238')
-    g.fillStyle=sky;g.fillRect(0,0,w,h)
-    for(const x of [32,283,431]){
-      g.fillStyle='#464b4e';g.fillRect(x,80,92,160)
-      g.fillStyle='#cac594';g.fillRect(x-7,15,5,275)
-      g.fillStyle='#71726b';g.fillRect(x-2,15,4,275)
-    }
-    g.fillStyle='#fff9ce';g.fillRect(0,17,w,13)
-    for(let i=0;i<3;i++){
-      const x=rand()*w,y=100+rand()*68
-      g.fillStyle=['#302d27','#403a39','#3f4649'][i]
-      g.beginPath();g.ellipse(x,y,29,35,0,0,2*pi);g.fill()
-      g.beginPath();g.roundRect(x-58,y+32,116,204,35);g.fill()
-    }
-    g.fillStyle='#e6fcff24';g.transform(1,0,.35,1,0,0);g.fillRect(14,0,34,h);g.fillRect(61,0,17,h)
-  },512,290,true)
-}
+const strap=new T.TorusGeometry(soporte.radio,.013,6,12)
 function cabin(group,z,m,orange){
   const rect=new T.Shape()
   const x=-1.29,y=.69,w=2.58,h=2.96,r=.345
@@ -79,21 +60,7 @@ function cabin(group,z,m,orange){
 export function train(line,dest,m,opposite=false){
   const fer=steel(line.id), count=carCount(line.id)
   const group=new T.Group(),cars=[]
-  const front=fascia(dest),windows=[glazing(13),glazing(79),glazing(49)]
-  const interior=sign((g,w,h)=>{
-    const gradient=g.createLinearGradient(0,0,0,h)
-    for(const [p,c] of [[0,'#726655'],[.25,'#cebfa1'],[.67,'#75634d'],[.68,'#45382f'],[1,'#171b1d']])gradient.addColorStop(p,c)
-    g.fillStyle=gradient;g.fillRect(0,0,w,h)
-    g.fillStyle='#fff2bb';g.fillRect(0,32,w,14)
-    for(const x of [0,141]){
-      g.fillStyle='#282a28';g.fillRect(x,97,116,164)
-      g.fillStyle='#414345';g.fillRect(x+8,105,100,142)
-      g.fillStyle='#d84915';g.fillRect(x,273,115,34)
-    }
-    for(const x of [23,215]){
-      g.fillStyle='#353b37';g.fillRect(x,48,9,287);g.fillStyle='#d3cabb';g.fillRect(x+3,49,3,285)
-    }
-  },256,384,true)
+  const front=fascia(dest)
   const insignia=sign((g,w,h)=>{if(metro.naturalWidth)g.drawImage(metro,0,0,w,h)},256,256)
   const kind=stock(line.id)
   const orange=kind==='clásico'?0xe26625:kind==='nuevo'?0xf24f10:0xf34c0a
@@ -102,7 +69,28 @@ export function train(line,dest,m,opposite=false){
     const b=new Batch(),left=[new Batch(),new Batch()],right=[new Batch(),new Batch()]
     const box=(...a)=>b.box(...a)
     const long=len-(first?1.08:.62)
-    b.soft(m.paint,orange,0,2.21,first?.23:0,2.55,2.79,long)
+    // Piso, costillas y techo independientes para dejar libres los vanos.
+    b.soft(m.paint,orange,0,.958,first?.23:0,2.55,.32,long)
+    box(m.floor,0x79746c,0,1.103,0,2.5,.044,long)
+    b.soft(m.paint,orange,0,3.396,first?.23:0,2.55,.376,long)
+    box(m.paint,0xe7e3d9,0,3.247,0,2.43,.082,long)
+    if(!first)box(m.metal,0x35363b,0,2.15,-len/2+.36,2.49,2.54,.185)
+    const rows=seatPlan(line.id,i).flat()
+    for(const s of [-1,1]){
+      box(m.lamp,0xffefcb,s*.761,3.174,0,.178,.058,long-.29)
+      b.tube(m.rail,0xa7b9bf,s*soporte.riel,soporte.altura,0,.043,long,.043,pi/2)
+      for(const z of anillas(len)){
+        b.tube(m.rail,0x595350,s*.59,2.912,z,.029,.17,.029)
+        b.add(strap,m.paint,kind==='nuevo'?0xf5ba35:0xefe3cf,s*.59,soporte.aro,z,1,1,1)
+      }
+      const fill=kind==='clásico'?0xe37034:kind==='nuevo'?0x158889:0xea8134
+      for(const z of rows){
+        if(first&&z<nose+1.21)continue
+        b.soft(m.paint,fill,s*.991,1.545,z,.456,.116,.454)
+        b.soft(m.paint,fill,s*1.146,1.812,z,.124,.495,.452,0,0,-s*.144)
+        box(m.metal,0x676765,s*1.019,1.33,z,.16,.382,.25)
+      }
+    }
     box(m.metal,0x4c5052,0,.65,0,2.17,.39,len-1.36)
     b.soft(m.metal,0x827a6e,0,3.58,0,2.29,.18,len-.68)
     b.soft(m.worn,0xb6afa3,0,3.674,.3,1.66,.136,len*.49)
@@ -125,29 +113,50 @@ export function train(line,dest,m,opposite=false){
         box(m.paint,0xece9de,side*1.296,1.074,0,.046,.193,len-1.23)
       }
       b.face(insignia,0xffffff,side*1.336,1.589,0,.435,.435,rot)
-      box(m.paint,0x303234,1.269*side,2.62,.27,.026,1.29,len-1.17)
-      box(m.rail,0xcdcecd,1.278*side,1.08,.25,.042,.07,len-1.08)
-      box(m.paint,fer?0xe9e6cd:0xe93904,1.285*side,1.36,.21,.024,.17,len-1.26)
+      const sidePanel=(start,end)=>{
+        const size=end-start
+        if(size<.01)return
+        box(m.paint,orange,side*1.234,2.166,(start+end)/2,.102,2.159,size)
+        box(m.paint,0xe5dfd5,side*1.17,2.151,(start+end)/2,.024,2.106,size)
+      }
+      sidePanel(-len/2+(first?.36:.29),puerta(0,span)-.722)
+      sidePanel(puerta(3,span)+.722,len/2-.28)
       for(let j=0;j<4;j++){
-        const z=(j-1.5)*span+.21
-        const w=span-1.81
-        box(m.matt,0x242524,side*1.286,2.149,z,.047,2.21,1.47)
-        b.face(interior,0xffffff,side*1.312,2.17,z,1.34,2.1,rot)
+        const z=puerta(j,span),w=span-1.81
+        for(const a of [-1,1]){
+          box(m.metal,0x232b2f,side*1.276,2.145,z+a*.715,.098,2.133,.07)
+          b.tube(m.rail,0xc6cfcf,side*soporte.poste,2.026,z+a*soporte.borde,.041,1.798,.041)
+          b.tube(m.rail,0x879292,side*.749,1.182,z+a*soporte.borde,.064,.124,.064)
+        }
         if(j<3){
           const center=z+span/2
-          box(m.rail,0x8e8f8d,side*1.288,2.53,center,.034,1.21,w+.1)
-          b.face(windows[(j+i)%3],0xffffff,side*1.312,2.54,center,w-.015,1.105,rot)
-          box(m.paint,0x222529,side*1.322,2.51,center,.021,1.11,.032)
-          box(m.paint,0x4a4740,side*1.316,2.89,center,.026,.038,w)
-          if(j!==1) for(let k=0;k<4;k++)box(m.matt,0x482817,side*1.293,1.555+k*.072,center,.027,.028,.8)
+          box(m.paint,orange,side*1.232,1.523,center,.113,.899,span-1.436)
+          box(m.paint,0xe9e2d8,side*1.172,1.536,center,.02,.87,span-1.444)
+          for(const edge of [-1,1]){
+            box(m.paint,0x1f292f,side*1.246,2.544,center+edge*(w/2+.096),.109,1.245,.198)
+            box(m.rail,0x9aa6a6,side*1.305,2.544,center+edge*(w/2+.022),.028,1.149,.041)
+          }
+          for(const dy of [-.597,.596]){
+            box(m.matt,0x212829,side*1.248,2.54+dy,center,.116,.09,w+.043)
+            box(m.rail,0x858785,side*1.301,2.54+dy,center,.028,.038,w+.037)
+          }
+          box(m.paint,orange,side*1.23,3.177,center,.116,.09,span-1.42)
+          b.face(m.pane,0x9cbac1,side*1.261,2.54,center,w,1.15,rot)
+          box(m.paint,0x1e242a,side*1.287,2.51,center,.039,1.112,.036)
+          box(m.rail,0x737986,side*1.292,2.887,center,.026,.042,w)
+          if(j!==1)for(let k=0;k<4;k++)box(m.matt,0x482817,side*1.296,1.555+k*.072,center,.027,.028,.8)
         }
         for(const sign of [-1,1]){
           const doors=(sign===1?right:left)[side>0?0:1]
-          const y=z+sign*.347
-          const sx=side*1.329
-          doors.box(m.paint,0xd0c7b7,sx,2.15,y,.048,2.13,.685)
-          doors.soft(m.paint,0x24292b,sx*1.022,2.535,y,.025,1.067,.53)
-          doors.face(windows[j%3],0xccccbb,sx*1.037,2.541,y,.46,.971,rot)
+          const y=z+sign*.347,sx=side*1.334
+          doors.box(m.paint,0xd0c7b7,sx,1.569,y,.056,.923,.685)
+          doors.box(m.paint,0xd0c7b7,sx,3.124,y,.056,.166,.685)
+          for(const edge of [-1,1]){
+            doors.box(m.metal,0xc9c3b7,sx,2.536,y+edge*.292,.05,1.03,.099)
+            doors.box(m.matt,0x1b2025,sx,2.54,y+edge*.238,.063,1.06,.034)
+            doors.box(m.matt,0x23292c,sx,2.539+edge*.506,y,.062,.045,.476)
+          }
+          doors.face(m.pane,0x94b5bd,sx,2.54,y,.47,.99,rot)
           doors.box(m.metal,0x3b4042,sx*1.019,2.158,z+sign*.018,.028,2.06,.028)
         }
         box(m.rail,0xe3e0db,1.334*side,1.087,z,.149,.051,1.49)
@@ -203,7 +212,7 @@ export function train(line,dest,m,opposite=false){
     cars.push({car,a,c})
     group.add(car)
   }
-  return {group,update(track,s,door){
+  return {group,cars,update(track,s,door){
     cars.forEach(({car,a,c},i)=>{
       const mid=s+(opposite?1:-1)*carCenter(line.id,i)
       const f=track.frame(mid)
@@ -211,7 +220,7 @@ export function train(line,dest,m,opposite=false){
       if(opposite)car.rotation.x=-f.pitch
       const open=track.area(mid).island?1:0
       for(let d=0;d<2;d++){
-        a[d].position.z=d===open?-.639*door:0
+        a[d].position.z=d===open?-.695*door:0
         c[d].position.z=-a[d].position.z
       }
     })

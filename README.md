@@ -9,12 +9,12 @@ Conduce en las 12 líneas de la red. Elige dos estaciones de la misma línea, el
 ## Dos modos y un álbum
 
 - **Conducir** permite elegir estaciones, hora y línea. La carga a bordo se compara con las plazas del tren. El menú de pausa muestra carros, longitud, asientos y aforo. Para ahorrar memoria se dibuja una muestra de la gente de pie. Las poses de los viajeros sentados se adaptan a las filas de butacas.
-- **Control Central** combina la línea seleccionada y otras dos. Regula doce trenes, atiende avisos y decide dónde retener un tren o cuándo autorizar su salida. Un turno dura 112 segundos. Tienes 22 segundos por incidente. Dos avisos vencidos provocan el cierre anticipado del turno. La rueda de prensa y los operadores son personajes ficticios ilustrados. La simulación está acelerada y simplificada para jugar.
-- **Historias** reúne 163 notas con enlaces de lectura, las fechas de inauguración por línea y 24 postales individuales de la Línea 2. También puedes abrir la ficha de la estación desde la pausa.
+- **Control Central** combina la línea seleccionada y otras dos. Regula doce trenes, atiende avisos y decide dónde retener un tren o cuándo autorizar su salida. Un turno dura 112 segundos. Tienes 22 segundos por incidente. Dos avisos vencidos provocan el cierre anticipado del turno. La sala animada muestra a 14 operadores ficticios trabajando entre pantallas. El botón **Ver ilustración** permite volver a la imagen original. La rueda de prensa es ficticia. La simulación está acelerada y simplificada para jugar.
+- **Historias** reúne 163 notas con enlaces de lectura, las fechas de inauguración por línea y 24 postales de la Línea 2 y 171 vistas de andén de las demás líneas. También puedes abrir la ficha de la estación desde la pausa.
 
 ## TV Andén
 
-Pulsa **B** o elige **Ver noticias de TV Andén** desde la pausa para ampliar la noticia de la televisión. Las pantallas alternan cien notas de ficción con diez animaciones. Al iniciar el viaje se barajan tanto los temas como los titulares. Cada noticia dura 16 segundos de juego. La televisión del tren usa los mismos fotogramas vectoriales que los GIF del visor para mantener el movimiento sincronizado con el reloj del juego.
+Pulsa **B** o elige **TV Andén** desde la pausa para ampliar la noticia de la televisión. Las pantallas alternan cien notas de ficción con diez animaciones. Al iniciar el viaje se barajan tanto los temas como los titulares. Cada noticia dura 16 segundos de juego. La televisión del tren usa los mismos fotogramas vectoriales que los GIF del visor para mantener el movimiento sincronizado con el reloj del juego.
 
 ## La bocina del vendedor
 
@@ -64,6 +64,16 @@ Cada llegada vale hasta 100 puntos. Se reparten 40 por puntualidad, 35 por preci
 - En 29 paradas con andén central, la contravía se separa, la gente espera a la izquierda del conductor y las puertas se abren de ese lado. Los trenes con andén lateral abren a la derecha. Las terminales con tres o más vías y las conexiones se simplifican.
 - Los once [proyectos nuevos y el original de la Línea 2](https://github.com/Bsenzio/metro-cdmx-simulador/releases/download/v0.4.0/Metro-Red-Blender.zip) se pueden editar en Blender. En los nuevos, cada cuadro de la línea de tiempo selecciona la cámara de una estación en orden de recorrido. Las vías y el equipamiento de referencia de la maqueta se reemplazan en el juego por piezas interactivas.
 - Para regenerar una línea desde la raíz, ejecuta `blender -b --factory-startup --python-exit-code 1 -P modelos/red.py -- 1` con Blender 3.3. Sustituye el último argumento por el número o letra de la línea. Los parámetros están en `modelos/fichas.json`. El proyecto se guarda en `work/lineas`, los módulos en `assets/red` y el índice del juego en `datos/arquitectura.js`. La Línea 2 conserva su propio generador en `modelos/linea2.py`.
+
+## A bordo y en los andenes · 0.4
+
+![Pasajeros en el vagón de la Línea 1](capturas/agarres.jpg)
+
+- Los 31 personajes usan ahora esqueletos con ciclos de marcha de 32 cuadros. El avance del pie se ajusta a la distancia que camina la persona. Quince personajes tienen además poses para sujetarse a postes, anillas o barras altas con la mano izquierda o derecha. Las posiciones se calculan con la misma geometría que dibuja los pasamanos.
+- Los cristales dejan ver a las personas en los carros cercanos. Las hojas de las puertas se mueven por separado y los pasajeros caminan hasta el interior. Al subir la ocupación se dibuja una muestra mayor de viajeros de pie. El cambio de la figura de andén a la de interior es una aproximación, sin seguimiento de cada identidad.
+- El tráfico combina ocho modelos de vehículos con trayectorias, colores y velocidades variables en tramos al aire libre. La sala de Delicias usa un ciclo animado de ocho segundos con los operadores y los tableros. El tablero interactivo de la partida funciona de manera independiente.
+- Abre la pausa con **P** o **Esc**. Las diez opciones tienen viñetas. La de **Historia** cambia según la parada. En **Cámaras** puedes ver las nueve vistas, elegir un carro y configurar cuáles alternar. También hay cuatro viñetas en la pausa de Control Central. En la portada, el botón del café ofrece donativos opcionales de $20, $40, $100, $200 u otra cantidad entera en pesos mexicanos.
+- Para regenerar los esqueletos, ejecuta `python modelos/marcha.py` desde la raíz con NumPy instalado. La verificación de contacto se ejecuta con `python modelos/verificar_marcha.py`. El código de la sala animada está en [modelos/sala.js](modelos/sala.js).
 
 ## Novedades de la versión 0.3
 

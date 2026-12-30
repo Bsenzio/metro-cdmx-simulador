@@ -91,10 +91,10 @@ $('cafe').onclick=()=>{
     <form id="donar" action="https://www.paypal.com/cgi-bin/webscr" target="_blank" rel="noopener noreferrer" method="post">
       <input type="hidden" name="cmd" value="_donations">
       <input type="hidden" name="business" value="b.senzio@senzio-tek.com">
-      <input type="hidden" name="currency_code" value="USD">
+      <input type="hidden" name="currency_code" value="MXN">
       <input type="hidden" name="item_name" value="Apoyo voluntario a Metro Ciudad de México · Simulador independiente">
-      <div class="coins">${[1,2,5,10].map(n=>'<button type="button" data-amount="'+n+'">$'+n+'</button>').join('')}</div>
-      <label>Tu aportación en dólares (USD)<input name="amount" id="amount" type="number" min="0.01" step="0.01" required inputmode="decimal" placeholder="Otra cantidad"></label>
+      <div class="coins">${[20,40,100,200].map(n=>'<button type="button" data-amount="'+n+'">$'+n+'</button>').join('')}</div>
+      <label>Tu aportación en pesos mexicanos (MXN)<input name="amount" id="amount" type="number" min="1" step="1" required inputmode="numeric" placeholder="Otra cantidad en pesos"></label>
       <p>Destinatario en PayPal<br><b>b.senzio@senzio-tek.com</b></p>
       <p>El juego es gratis. La aportación es para el desarrollador independiente. Revisa el destinatario y el monto antes de confirmar en PayPal.</p>
       <button class="primary" type="submit">Continuar en PayPal ↗</button>
@@ -118,14 +118,14 @@ $('farther').onclick=()=>zoom(1.4)
 $('closer').onclick=()=>zoom(-1.4)
 $('world').onwheel=e=>{if(world?.mode===8){e.preventDefault();zoom(Math.sign(e.deltaY))}}
 function views(){
-  if(!sim||paused)return
-  freeze()
+  if(!sim||paused&&!$('modal').classList.contains('pause-menu'))return
+  if(!paused)freeze()
   popup('Cámaras',`<p>Elige una vista o marca las que quieres alternar con C. Arrastra la escena para mirar alrededor.</p>
-    <div class="cams">${cameras.map((label,i)=>'<div><button class="pickCam" data-cam="'+i+'" aria-pressed="'+(world.mode===i)+'">'+label+'</button><input type="checkbox" aria-label="Incluir '+label+' en el ciclo" '+(enabled[i]?'checked':'')+'></div>').join('')}</div>
+    <div class="cams">${cameras.map((label,i)=>'<div><button class="pickCam" data-cam="'+i+'" aria-pressed="'+(world.mode===i)+'"><img alt="" src="capturas/camara-'+i+'.webp"><span>'+label+'</span></button><input type="checkbox" aria-label="Incluir '+label+' en el ciclo" '+(enabled[i]?'checked':'')+'></div>').join('')}</div>
     <div class="settings"><label>Carro<select id="pickCar">${Array.from({length:carCount(sim.line.id)},(_,i)=>'<option value="'+(i+1)+'">'+(i+1)+'</option>').join('')}</select></label>
     <label>Seguimiento<select id="followCamera"><option value="fixed">Vista fija</option><option value="auto">Cabina y andén</option></select></label></div>
     <button class="option" id="clearHUD">Pantalla limpia · I</button>
-    <button class="primary" id="applyView">Volver al tren</button>`)
+    <button class="primary" id="applyView">Volver al tren</button>`,'camera-menu')
   $('pickCar').value=world.car
   $('pickCar').onchange=()=>world.selectCar(+$('pickCar').value)
   $('followCamera').value=world.follow?'auto':'fixed'
@@ -216,6 +216,10 @@ async function full(){
     else await document.documentElement.requestFullscreen()
   }catch{if(sim)sim.alert('Pantalla completa no disponible')}
 }
+document.addEventListener('fullscreenchange',()=>{
+  const subtitle=document.querySelector('.pause-menu #fullscreen small')
+  if(subtitle)subtitle.textContent=document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa'
+})
 document.querySelector('.expand').onclick=full
 function release(){
   input.go=input.brake=false
@@ -268,25 +272,31 @@ function tvReader(){
 function pause(){
   if(!sim||paused)return
   freeze()
+  const current=(line.id==='2'?'assets/l2/':'assets/red/'+line.id+'/')+String(sim.current.index).padStart(2,'0')+'.webp'
+  const tile=(id,src,title,detail)=>`<button class="pause-tile" id="${id}">
+    <img alt="" src="${src}"><span>${title}<small>${detail}</small></span></button>`
   popup('En pausa',`
     <div class="minor"><b>L${line.id}</b>${sim.route[0].n} → ${sim.route.at(-1).n}</div>
-    <p>${fmt(sim.served)} pasajeros en destino · ${sim.points} puntos<br>${sim.formation.count} carros · ${sim.formation.length.toFixed(2)} m · ${sim.formation.seated} asientos · ${fmt(sim.capacity)} plazas</p>
-    <button class="primary" id="resume">${icon('play')} Continuar</button>
-    <button class="option" id="airOpen">${icon('camera')} Ver noticias de TV Andén · B</button>
-    <button class="option" id="inAlbum">${icon('book')} Historia de la estación</button>
-    <button class="option" id="help">${icon('book')} Cómo jugar</button>
-    <button class="option" id="follow">${icon('camera')} ${world.follow?'Fijar vista actual':'Alternar entre andén y cabina'}</button>
-    <button class="option" id="banter">Voces de ambiente y TV Andén · ${audio.atmosphere?'Sí':'No'}</button>
-    <button class="option" id="sound">${icon(audio.enabled?'audio':'mute')} ${audio.enabled?'Silenciar':'Activar sonido'}</button>
-    <button class="option" id="quality">${icon('settings')} Gráficos · ${high?'Alta':'Ligera'}</button>
-    <button class="option" id="fullscreen">${icon('full')} Pantalla completa</button>
-    <button class="option" id="quit">Terminar y volver al menú</button>`)
+    <div class="pause-grid">
+      ${tile('resume','capturas/camara-0.webp','Continuar','Seguir el viaje')}
+      ${tile('inAlbum',current,'Historia',sim.current.n)}
+      ${tile('airOpen','assets/pcc/press.webp','TV Andén','Ver noticias · B')}
+      ${tile('help','assets/pcc/atlas.webp','Cómo jugar','Guía de manejo')}
+      ${tile('follow','capturas/camara-8.webp','Cámaras','Elegir vista y carro')}
+      ${tile('banter','capturas/agarres.jpg','Voces y TV',audio.atmosphere?'Activadas':'Desactivadas')}
+      ${tile('sound','capturas/camara-5.webp','Sonido',audio.enabled?'Silenciar':'Activar sonido')}
+      ${tile('quality','capturas/linea1-cuauhtemoc.jpg','Gráficos',high?'Calidad alta':'Calidad ligera')}
+      ${tile('fullscreen','assets/pcc/sur.webp','Pantalla',document.fullscreenElement?'Salir de pantalla completa':'Pantalla completa')}
+      ${tile('quit','assets/portada-mexa.png','Terminar','Volver al menú')}
+    </div>
+    <p class="pause-summary">${fmt(sim.served)} pasajeros en destino · ${sim.points} puntos<br>${sim.formation.count} carros · ${sim.formation.length.toFixed(2)} m · ${sim.formation.seated} asientos · ${fmt(sim.capacity)} plazas</p>`,'pause-menu')
+  $('resume').focus({preventScroll:true})
   $('airOpen').onclick=tvReader
   $('inAlbum').onclick=()=>album(line,sim.current.index)
   $('resume').onclick=()=>$('modal').close()
   $('help').onclick=help
-  $('follow').onclick=()=>{world.follow=!world.follow;$('modal').close()}
-  $('banter').onclick=()=>{audio.atmosphere=!audio.atmosphere;$('banter').textContent='Voces de ambiente y TV Andén · '+(audio.atmosphere?'Sí':'No')}
+  $('follow').onclick=views
+  $('banter').onclick=()=>{audio.atmosphere=!audio.atmosphere;$('banter').querySelector('small').textContent=audio.atmosphere?'Activadas':'Desactivadas'}
   $('sound').onclick=()=>{document.querySelector('.audio').click();$('modal').close()}
   $('fullscreen').onclick=full
   $('quality').onclick=graphics

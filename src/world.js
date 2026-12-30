@@ -89,6 +89,7 @@ export class World{
     this.makeRoom()
     this.train=train(sim.line,sim.route.at(-1).n,this.mat)
     this.other=train(sim.line,sim.route[0].n,this.mat,true)
+    this.exteriorPeople=new Map()
     this.root.add(this.train.group,this.other.group)
     this.windows=cityWindows(32)
     this.windows.userData.special=false
@@ -174,7 +175,24 @@ export class World{
     this.traffic.move(track,sim)
     this.room.group.visible=inside
     this.train.group.visible=!ride&&!inside
-    if(!ride&&!inside)this.train.update(track,x,sim.door)
+    if(!ride&&!inside){
+      this.train.update(track,x,sim.door)
+      const active=this.mode===6||this.mode===7?this.car-1:0
+      for(const [i,obj] of this.exteriorPeople){
+        if(Math.abs(i-active)>1){
+          dispose(obj.group)
+          this.exteriorPeople.delete(i)
+        }
+      }
+      for(let i=Math.max(0,active-1);i<=Math.min(active+1,this.train.cars.length-1);i++){
+        if(!this.exteriorPeople.has(i)){
+          const group=new T.Group()
+          this.train.cars[i].car.add(group)
+          this.exteriorPeople.set(i,{group,update:riders(group,sim,this.mat,i+1)})
+        }
+        this.exteriorPeople.get(i).update()
+      }
+    }
     const opposite=this.passing-sim.elapsed*14
     if(opposite<x-435)this.passing=x+sim.elapsed*14+sim.line.headway*13
     this.other.group.visible=opposite>x-419&&opposite<x+366

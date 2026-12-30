@@ -86,6 +86,8 @@ export function palette(){
     floor:pbr('large_grey_tiles',3.4,.49,.16,.48),worn:pbr('concrete_floor_worn_02',4),
     metal:pbr('metal_plate',2.4,.75,.65,.4),
     matt:mat(.77,.08),paint:mat(.28,.37),rail:mat(.18,.78),glass:mat(.16,.65),
+    pane:new T.MeshPhysicalMaterial({transparent:true,opacity:.217,depthWrite:false,side:T.DoubleSide,
+      metalness:.13,roughness:.104,clearcoat:1,clearcoatRoughness:.055,envMapIntensity:1.34}),
     lamp:basic,glow:new T.MeshBasicMaterial({map:halo,transparent:true,depthWrite:false,toneMapped:false,blending:T.AdditiveBlending,side:T.DoubleSide}),
     shadow:new T.MeshBasicMaterial({map:shadow,transparent:true,depthWrite:false}),
     cloth:new T.MeshStandardMaterial({roughness:.94,metalness:0})

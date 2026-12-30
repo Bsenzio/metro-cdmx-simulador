@@ -1,4 +1,6 @@
 import {T,Batch,sign,pi} from './materials.js'
+import {prepareTraffic} from './clima.js'
+import {soporte,anillas,puerta} from './apoyos.js'
 import {arquitectura} from '../datos/arquitectura.js'
 import {GLTFLoader} from '../vendor/gltf.js'
 import {clock,clamp,lengthOf,seatPlan,random} from './model.js'
@@ -26,6 +28,7 @@ export async function prepareArt(s){
     models.delete(name);files.delete(name)
   }
   const pending=[asset('cabina'),asset('butaca'),metro.decode().catch(()=>{})]
+  if(s.route.some(st=>st.h!=='U'))pending.push(prepareTraffic())
   if(id==='2'&&!heights.length)pending.push(fetch('assets/l2/alturas.json').then(r=>r.json()).then(l=>{heights=l}))
   for(let k=0;k<4;k++)pending.push((async()=>{
     for(let i=k;i<route.length;i+=4)await asset(route[i])
@@ -160,7 +163,7 @@ export function market(batch,st,island){
     }
   }
 }
-const handles=new T.TorusGeometry(.089,.013,8,22)
+const handles=new T.TorusGeometry(soporte.radio,.013,8,22)
 // Microrrelieve y marcas de uso sobre plástico moldeado. Tornillería y soportes aparte.
 function plastic(age){
   const rng=random(365+age),n=256,bytes=new Uint8Array(n*n*4)
@@ -217,25 +220,24 @@ export function saloon(line,m,car){
     if(!classic)monitor(batch,m,0,2.67,end-s*.23,s<0?0:pi,1.16)
     batch.face(plate,0xffffff,0,3.112,end-s*.16,1.32,.16,s<0?0:pi)
     b(m.lamp,fresh?0xe3f9ff:classic?0xffdb99:0xfff5de,s*.73,3.253,0,.21,.068,len)
-    for(let j=-6;j<=6;j++){
-      const z=j*1.13
-      if(Math.abs(z)>len*.5-.98)continue
-      batch.add(handles,m.paint,classic?0xf1e3c6:0xf5b432,s*.59,2.757,z,1,1,1,0,0,s*.064)
+    for(const z of anillas(len)){
+      batch.add(handles,m.paint,classic?0xf1e3c6:0xf5b432,s*soporte.riel,soporte.aro,z,1,1,1)
       batch.soft(m.matt,0x535854,s*.59,2.918,z,.043,.151,.023)
       batch.tube(m.rail,0x9aadaf,s*.59,2.98,z,.066,.053,.066,pi/2)
-      if(j%3===0)batch.tube(m.rail,0xbbc3cc,s*.59,3.115,z,.036,.268,.036)
+      if(Math.round(z/1.13)%3===0)batch.tube(m.rail,0xbbc3cc,s*.59,3.115,z,.036,.268,.036)
     }
     batch.rim(m.paint,classic?0xddcfb4:0xe0e0d8,s*1.158,3.201,0,.294,.294,len-.15,0,0,s*.65)
-    batch.tube(m.rail,0xc7ced0,s*.59,2.98,0,.045,len,.045,pi/2)
+    batch.tube(m.rail,0xc7ced0,s*soporte.riel,soporte.altura,0,.045,len,.045,pi/2)
     for(let j=0;j<4;j++){
-      const z=(j-1.5)*span+.21
+      const z=puerta(j,span)
       for(const half of [-1,1]){
         const d=(half===1?right:left)[s>0?0:1],zc=z+.333*half
         for(const [h,y] of [[.91,1.57],[.24,3.173]])d.box(m.metal,0xc4c9c7,s*1.268,y,zc,.07,h,.664)
+        d.face(m.pane,0x9fbdc1,s*1.263,2.538,zc,.493,1.035,s*pi/2)
         for(const v of [-1,1])d.box(m.metal,0xadb2af,s*1.268,2.54,zc+.286*v,.07,1.03,.092)
         d.box(m.matt,0x222629,s*1.218,2.2,z+.023*half,.04,2.18,.039)
         b(m.metal,0xabadad,s*1.26,2.21,z+.7*half,.12,2.16,.072)
-        batch.tube(m.rail,0xbbc9ca,s*.747,2.026,z+.801*half,.039,1.798,.039)
+        batch.tube(m.rail,0xbbc9ca,s*soporte.poste,2.026,z+soporte.borde*half,.039,1.798,.039)
         batch.tube(m.rail,0xb8bbb6,s*.747,1.184,z+.801*half,.081,.122,.081)
         batch.tube(m.rail,0xc3cbcc,s*.678,2.947,z+.801*half,.04,.185,.04,0,0,s*1.18)
         batch.ball(m.rail,0xb8c8cc,s*.747,2.915,z+.801*half,.051,.051,.051)
@@ -245,6 +247,7 @@ export function saloon(line,m,car){
       const z=j*span+.21,w=span-1.39
       b(m.paint,0xe4dfce,s*1.28,1.581,z,.112,.922,w)
       b(m.paint,0xe4dfce,s*1.28,3.171,z,.112,.251,w)
+      batch.face(m.pane,0x9fbdc1,s*1.25,2.55,z,w,1.053,s*pi/2)
       for(const off of [-1,1])b(m.matt,0x3a3834,s*1.25,2.552,z+off*w*.44,.094,1.085,.34)
       b(m.matt,0x303131,s*1.224,2.031,z,.13,.059,w)
       b(m.matt,0x303131,s*1.224,3.071,z,.13,.059,w)
@@ -277,7 +280,7 @@ export function saloon(line,m,car){
   light.position.set(0,3,-.7);group.add(light)
   return {group,doors(q,island){
     for(let i=0;i<2;i++){
-      l[i].position.z=(island?1:0)===i?-.625*q:0
+      l[i].position.z=(island?1:0)===i?-.668*q:0
       r[i].position.z=-l[i].position.z
     }
   }}

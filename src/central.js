@@ -6,6 +6,16 @@ export function central(line,hour,audio){
   const room=$('pcc')
   const shift=new Turno(line,Math.floor(Math.random()*1e7))
   let current=shift.trains[0],paused=true,timer,active=true
+  let animate=!window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  function updateSala(){
+    const video=$('salaVideo')
+    if(!video)return
+    video.hidden=!animate
+    $('verSala').textContent=animate?'Ver ilustración':'Ver animación'
+    $('dutyMap').querySelector('small').textContent=$('verSala').textContent
+    if(!animate||paused||!active)video.pause()
+    else video.play().catch(()=>{if(!paused&&active&&animate){animate=false;updateSala()}})
+  }
   const voice=(message)=>{
     if(!audio.enabled||!audio.atmosphere||!window.speechSynthesis)return
     audio.stopSpeech()
@@ -18,7 +28,7 @@ export function central(line,hour,audio){
     audio.talking=true;speechSynthesis.speak(msg)
   }
   function leave(){
-    active=false;clearInterval(timer);audio.stopSpeech()
+    active=false;updateSala();clearInterval(timer);audio.stopSpeech()
     document.removeEventListener('visibilitychange',onVisibility)
     window.removeEventListener('keydown',onKey)
     room.hidden=true;room.replaceChildren()
@@ -45,9 +55,10 @@ export function central(line,hour,audio){
   }
   function onVisibility(){if(document.hidden&&!paused&&!shift.end)pause()}
   function pause(){
-    paused=!paused
+    paused=!paused;updateSala()
     if(paused)audio.stopSpeech()
     $('pccPause').textContent=paused?'Continuar':'Pausa'
+    $('pccMenu').hidden=!paused
     $('pccWork').inert=paused
     $('pccWork').classList.toggle('asleep',paused)
   }
@@ -56,7 +67,15 @@ export function central(line,hour,audio){
       <div class="pcc-head"><img src="assets/metro.svg" alt="" width="40" height="40"><div><small>DELICIAS · TURNO DE REGULACIÓN</small><h2>Control Central</h2></div>
       <div class="pcc-head-keys"><button id="pccPause">Pausa</button><button id="pccQuit">Menú</button></div></div>
       <div id="pccStats"></div>
-      <div id="pccWork"><div class="pcc-map"><div class="pcc-photo"><span>✦  Sala de operaciones</span></div>
+      <div class="pause-grid" id="pccMenu" hidden>
+        <button class="pause-tile" id="dutyResume"><img alt="" src="assets/pcc/control.webp"><span>Continuar<small>Reanudar turno</small></span></button>
+        <button class="pause-tile" id="dutyHelp"><img alt="" src="capturas/camara-7.webp"><span>Órdenes<small>Cómo dar instrucciones</small></span></button>
+        <button class="pause-tile" id="dutyMap"><img alt="" src="capturas/operadores.jpg"><span>Sala<small>Ver ilustración</small></span></button>
+        <button class="pause-tile" id="dutyExit"><img alt="" src="assets/portada-mexa.png"><span>Terminar<small>Volver al menú</small></span></button>
+      </div>
+      <div id="pccWork"><div class="pcc-map"><div class="pcc-photo">
+      <video id="salaVideo" src="assets/pcc/sala.mp4" muted playsinline loop preload="none" poster="assets/pcc/control.webp" aria-label="Operadores frente a las pantallas de regulación"></video>
+      <span>✦ Sala de operaciones</span><button id="verSala"></button></div>
       <div id="pccTracks">${shift.lines.map(l=>`<div class="pcc-lane" style="--route:${l.color}"><div><b>L${l.id}</b><span>${l.stations[0].n}</span><span>${l.stations.at(-1).n}</span></div><div class="pcc-track">${l.stations.map((s,i)=>`<i title="${s.n}" style="left:${100*i/(l.stations.length-1)}%"></i>`).join('')}${shift.trains.filter(t=>t.line===l).map(t=>`<button id="unit-${t.id}"></button>`).join('')}</div></div>`).join('')}</div></div>
       <div class="pcc-desk">
         <div id="pccAlarms" aria-live="polite"></div>
@@ -70,7 +89,12 @@ export function central(line,hour,audio){
         <div id="pccRadio"></div>
         <button id="pccHelp">Cómo dar órdenes</button>
       </div></div></div>`
+    $('verSala').onclick=()=>{animate=!animate;updateSala()}
+    updateSala()
     $('pccQuit').onclick=leave;$('pccPause').onclick=pause
+    $('dutyResume').onclick=pause;$('dutyExit').onclick=leave
+    $('dutyHelp').onclick=()=>$('pccHelp').onclick()
+    $('dutyMap').onclick=()=>{animate=!animate;updateSala()}
     for(const t of shift.trains)$('unit-'+t.id).onclick=()=>select(t)
     $('pccFleet').innerHTML=shift.trains.map((u,i)=>'<option value="'+i+'"></option>').join('')
     $('pccFleet').onchange=()=>select(shift.trains[+$('pccFleet').value])
@@ -145,7 +169,7 @@ export function central(line,hour,audio){
     }
     render()
     if(!shift.end)return
-    clearInterval(timer)
+    clearInterval(timer);$('salaVideo').pause()
     const fail=shift.end==='interrumpido'
     const speech=fail?'Tenemos dos avisos vencidos. Ya mandamos apoyo. Al compañero que reportó un tren varado en la fila de los tamales, le pedimos que vuelva a su puesto.':'Se atendieron '+shift.fixed+' avisos. Las líneas siguen en servicio. Ahora sí, que pase el señor de los tamales, que ya se nos hizo tarde.'
     room.innerHTML=`<div class="pcc-final"><div class="tv-frame"><img src="assets/pcc/press.webp" alt="Personaje ficticio ante los micrófonos"><span>TV ANDÉN ✦ EN VIVO</span><strong>Lic. Beto Barragán · Vocero del juego</strong></div>

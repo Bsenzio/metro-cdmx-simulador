@@ -1,4 +1,64 @@
-/* Rótulos de andén y gráfica inspirada en carteles de baile. */
+
+#modal.camera-menu{width:min(806px,96vw);max-height:95svh}
+.camera-menu .cams{grid-template-columns:repeat(3,minmax(0,1fr))}
+.camera-menu .cams>div{position:relative;overflow:hidden}
+.camera-menu .cams button{display:block;text-align:left;font:800 19px/1 Barlow,sans-serif;text-transform:uppercase;padding:0 0 10px}
+.camera-menu .cams img{display:block;object-fit:cover;width:100%;height:clamp(56px,10vh,112px);margin:0 0 8px;border-bottom:2px solid #ffd366}
+.camera-menu .pickCam{min-width:0}
+.camera-menu .pickCam span{display:block;padding-left:9px}
+.camera-menu .row{margin-bottom:12px}
+.camera-menu #dialogBody{padding:17px 21px}
+.camera-menu .settings{margin:10px 0}
+.camera-menu #applyView{margin-top:11px}
+.camera-menu .pickCam[aria-pressed=true]{background:#116a62}
+#dialogBody .cams input{position:absolute;right:0;bottom:9px}
+#pcc #pccMenu{margin:0 0 20px}
+#pccMenu .pause-tile small{display:block}
+#pccMenu .pause-tile{padding:0 5px 0 0}
+#pccMenu #dutyResume{background:#0d655c}
+#pccMenu #dutyExit{background:#833226}
+#pccMenu #dutyExit img{object-position:80% 50%}
+@media(max-width:620px){
+ .camera-menu .cams{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .camera-menu .cams button{font-size:15px}
+ .camera-menu #dialogBody{padding:13px}
+ .camera-menu .pickCam span{padding-left:5px}
+ #dialogBody .cams input{bottom:7px}
+ #pccMenu .pause-tile{padding:0}
+}
+@media(max-width:365px){.camera-menu .cams button{font-size:13px;letter-spacing:-.02em}}
+
+/* Pausa. La viñeta de Historia cambia con la parada. */
+#modal.pause-menu{width:min(775px,95vw);max-height:94svh}
+.pause-menu #dialogBody{padding:clamp(12px,2.5vh,26px)}
+.pause-menu .row{margin-bottom:5px}
+.pause-menu .minor{font-weight:700;margin:4px 0 15px;color:#ffedc9}
+.pause-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 13px}
+.pause-tile{position:relative;isolation:isolate;justify-content:flex-start;overflow:hidden;gap:12px;text-align:left;background:#0c3050;border:1px solid #f8c97170;box-shadow:0 2px 0 #06101c;border-radius:9px;padding:0 4px 0 0;min-height:clamp(61px,10vh,95px)}
+.pause-tile img{position:absolute;inset:0 auto 0 0;height:100%;width:42%;object-fit:cover;border-right:3px solid var(--oro);transform:skew(-5deg) scale(1.08);transition:transform .22s}
+.pause-tile span{margin-left:49%;line-height:1;font:800 clamp(20px,2.7vh,27px)/1 Barlow,sans-serif;text-transform:uppercase;color:#ffda76;text-shadow:1px 2px 0 #041222}
+.pause-tile small{font:700 12px/1.24 Manrope,sans-serif;text-transform:none;letter-spacing:0;color:#fff8df;margin-top:4px;text-shadow:none}
+.pause-tile#resume{background:#0d655c;border-color:#eeca77}
+.pause-tile#quit{background:#833226}
+.pause-tile#quit img{object-position:82% 48%}
+.pause-tile:is(:hover,:focus-visible){background:#154b72;border-color:#ffda76}
+.pause-tile:is(:hover,:focus-visible) img{transform:skew(-5deg) scale(1.17)}
+.pause-summary{margin:14px 0 0;line-height:1.45;font-size:12px;color:#cbdce8;text-align:center}
+.pcc-photo video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 66%}
+#verSala{position:absolute;bottom:8px;right:9px;color:#ffe8b4;padding:7px 12px;border:1px solid #ffda76c4;background:#041831ed;border-radius:7px;font-weight:800;font-size:13px}
+@media(max-width:620px){
+ .pause-menu #dialogBody{padding:13px}
+ .pause-grid{gap:8px}
+ .pause-tile{align-items:stretch;justify-content:flex-start;flex-direction:column;gap:0;padding:0}
+ .pause-tile img,.pause-tile:is(:hover,:focus-visible) img{position:static;width:100%;height:clamp(43px,7.7svh,76px);border-right:0;border-bottom:2px solid var(--oro);transform:none}
+ .pause-tile span{font-size:19px;margin:6px 8px 8px}
+ .pause-tile small{font-size:11px;margin-top:3px}
+ .pause-menu .minor{font-size:12px;margin-bottom:11px}
+ .pause-summary{font-size:11px}
+ .pcc-photo span{font-size:13px;padding:6px 8px}
+ #verSala{font-size:11px;right:5px;padding:6px 7px}
+}
+@media(prefers-reduced-motion:reduce){.pause-tile img{transition:none}}/* Rótulos de andén y gráfica inspirada en carteles de baile. */
 :root{--oro:#ffcf56;--cobre:#bb3a1b;--tinta:#061a30;--jade:#157971;--fg:#fff6e1;--accent:#ffac35;--stroke:#ffdd932f}
 #home{--gutter:clamp(24px,4.4vw,92px);background:#031831;padding-block:clamp(18px,3vh,44px);overflow:hidden}
 #home:before{background:url(assets/portada-mexa.png) right center / min(92vw,176svh) auto no-repeat}

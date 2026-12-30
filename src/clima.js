@@ -1,4 +1,5 @@
-import {T,molded,pi} from './materials.js'
+import {GLTFLoader} from '../vendor/gltf.js'
+import {T,pi} from './materials.js'
 import {random,clamp} from './model.js'
 export const estado={sol:'Soleado',lluvia:'Lluvia',nubes:'Nublado'}
 export function clima(fecha,modo){
@@ -33,46 +34,71 @@ export function lluvia(){
     p.needsUpdate=true
   }}
 }
+// Los cinco nodos de cada GLB son carrocería y cuatro ruedas independientes.
+// Cada vehículo conserva las texturas de su modelo en UBRAction3D.
+const autos=[]
+let fleetTask
+export function prepareTraffic(){
+  if(fleetTask)return fleetTask
+  const loader=new GLTFLoader(),kinds=['sedan_a','sedan_b','suv','taxi','combi','hatch','pickup','micro']
+  fleetTask=Promise.all([0,1,2].map(async k=>{
+    for(let i=k;i<kinds.length;i+=3){
+      try{
+        const file=await loader.loadAsync('assets/autos/veh_'+kinds[i]+'.glb')
+        const parts=[]
+        file.scene.updateMatrixWorld(true)
+        const bounds=new T.Box3().setFromObject(file.scene)
+        file.scene.traverse(o=>{
+          if(!o.isMesh)return
+          const wheel=o.name.startsWith('wheel')
+          o.geometry.computeBoundingBox()
+          const radius=o.geometry.boundingBox.getSize(new T.Vector3()).y*.5
+          parts.push({source:o,base:o.matrixWorld.clone(),wheel,radius})
+        })
+        autos[i]={parts,ground:bounds.min.y}
+      }catch(e){console.warn('Vehículo',kinds[i],e.message)}
+    }
+  }))
+  return fleetTask
+}
 export function trafico(){
-  const group=new T.Group(),n=204,car=new T.Object3D(),rng=random(174)
-  const pieces=[],cars=[],color=[0xe4e4df,0x9ba6ab,0x71212a,0x383e47,0x194f7d,0xc4c8c5,0xe7277d]
-  for(let j=0;j<n;j++){
-    const bus=j%16===0
-    cars.push({s:j%2?1:-1,lane:Math.floor(j/2)%6,pos:Math.floor(j/12)*39+rng()*10,hue:bus?0x6e202c:color[Math.floor(rng()*color.length)],bus})
-  }
-  function part(geo,x,y,z,sx,sy,sz,tint,light=false){
-    const m=light?new T.MeshBasicMaterial({color:tint}):new T.MeshStandardMaterial({color:tint||0xffffff,metalness:.36,roughness:.34})
-    const inst=new T.InstancedMesh(geo,m,n)
-    inst.frustumCulled=false;inst.userData.unique=true;inst.userData.materials=[m]
-    if(!tint)cars.forEach((c,i)=>inst.setColorAt(i,new T.Color(c.hue)))
-    pieces.push({inst,x,y,z,sx,sy,sz});group.add(inst)
-  }
-  const box=(...args)=>part(molded(.145),...args)
-  box(0,.61,0,1.83,.67,4.32)
-  box(0,1.146,.16,1.651,.48,2.56,0x1b2833)
-  box(0,1.423,.19,1.58,.09,2.48,0xe1dfd6)
-  for(const s of [-1,1]){
-    box(s*.62,.67,-2.175,.41,.16,.082,0xffefb2,true)
-    box(s*.62,.67,2.175,.45,.17,.082,0xe1280b,true)
-    const geo=new T.CylinderGeometry(.324,.324,1.96,12);geo.rotateZ(pi/2)
-    part(geo,0,.321,s*1.39,1,1,1,0x13151a)
+  const group=new T.Group(),cars=[],rng=random(174),models=autos.filter(Boolean)
+  const colors=[0xffffff,0xe4e5e4,0xe6eaee,0xffdbcc,0xb9c6de,0xffefbb]
+  const bins=models.map(({parts})=>parts.map(part=>{
+    const mesh=new T.InstancedMesh(part.source.geometry,part.source.material,120)
+    mesh.frustumCulled=false;mesh.receiveShadow=true;mesh.count=0
+    mesh.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    group.add(mesh)
+    return {...part,mesh}
+  }))
+  const matrix=new T.Matrix4(),spin=new T.Matrix4(),car=new T.Object3D()
+  if(models.length)for(const side of [-1,1])for(let lane=0;lane<3;lane++){
+    for(let n=0;n<20;n++)cars.push({side,lane,kind:Math.floor(rng()*models.length),pos:n*29+rng()*9,rate:6.3+lane*2.71,scale:.93+rng()*.08,tint:new T.Color(colors[Math.floor(rng()*colors.length)])})
   }
   return {group,move(track,sim){
-    group.visible=sim.line.id==='2'&&!track.area(sim.x).tunnel
+    group.visible=!!models.length&&!track.area(sim.x).tunnel
     if(!group.visible)return
-
-    let k=0
-    for(const {s,lane,pos,bus} of cars){
-      const d=sim.x+((pos+s*sim.elapsed*(8+lane*2)-sim.x+65536*668)%668)-334
-      const frame=track.frame(d),x=-2+s*(lane<3?6+lane*3:18+(lane-3)*3)
-      if(lane<3&&track.area(d).platform){for(const {inst} of pieces)inst.setMatrixAt(k,new T.Matrix4().makeScale(0,0,0));k++;continue}
-      const yaw=frame.yaw+(s===1?0:pi),size=bus?2.09:1,h=bus?1.84:1
-      for(const {inst,x:dx,y,z,sx,sy,sz} of pieces){
-        car.position.set(frame.x+x*frame.c+s*(dx*frame.c+z*size*frame.h),-.351+y*h,frame.z-x*frame.h+s*(z*size*frame.c-dx*frame.h))
-        car.rotation.y=yaw;car.scale.set(sx,sy*h,sz*size);car.updateMatrix();inst.setMatrixAt(k,car.matrix)
+    for(const list of bins)for(const p of list)p.mesh.count=0
+    for(const {side,lane,kind,rate,pos,scale,tint} of cars){
+      const m=side*sim.elapsed*rate
+      const d=sim.x+((pos+m-sim.x+65536*580)%580)-290
+      if(Math.abs(d-sim.x)>182||track.area(d).tunnel)continue
+      const f=track.frame(d)
+      const x=-2+side*(21+(lane-1)*3.16)
+      car.position.set(f.x+f.c*x,-.34-models[kind].ground*scale,f.z-f.h*x)
+      car.rotation.y=f.yaw+side*pi/2
+      car.scale.setScalar(scale);car.updateMatrix()
+      for(const {mesh,base,wheel,radius} of bins[kind]){
+        matrix.multiplyMatrices(car.matrix,base)
+        if(wheel)matrix.multiply(spin.makeRotationZ(-rate*sim.elapsed/Math.max(.21,radius*scale)))
+        mesh.setMatrixAt(mesh.count,matrix)
+        if(!wheel)mesh.setColorAt(mesh.count,tint)
+        mesh.count++
       }
-      k++
     }
-    for(const {inst} of pieces)inst.instanceMatrix.needsUpdate=true
+    for(const list of bins)for(const {mesh} of list){
+      mesh.instanceMatrix.needsUpdate=true
+      if(mesh.instanceColor)mesh.instanceColor.needsUpdate=true
+    }
   }}
 }
