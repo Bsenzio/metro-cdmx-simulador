@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<title>Metro CDMX · Simulador de conducción</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1014">
+<meta name="description" content="Conduce un tren del Metro de la Ciudad de México. Elige entre 12 líneas, recoge pasajeros y llega a tiempo. Simulador 3D independiente.">
+<link rel="icon" href="assets/icono.svg">
+<link rel="preload" href="assets/portada.png" as="image">
+<link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="panel.css">
+</head>
+<body>
+<section id="home">
+  <header>
+    <div class="brand"><img src="assets/icono.svg" alt="" width="41" height="41"><span>CIUDAD DE MÉXICO<small>Simulador ferroviario</small></span></div>
+    <nav>
+      <button class="soft" id="graphics" title="Calidad gráfica" aria-label="Calidad gráfica"><i data-i="settings"></i><span id="qualityTag">Alta</span></button>
+      <button class="soft help" aria-label="Cómo jugar"><i data-i="book"></i><span>Cómo jugar</span></button>
+      <button class="square audio" aria-label="Silenciar audio"></button>
+      <button class="square expand" aria-label="Pantalla completa"><i data-i="full"></i></button>
+    </nav>
+  </header>
+  <main>
+    <h1>METRO <em>CDMX</em></h1>
+    <div class="setup">
+      <div class="linehead"><h2>Selecciona una línea</h2><button id="mapOpen"><i data-i="map"></i>Mapa de la red</button></div>
+      <div id="lines" aria-label="Líneas del Metro"></div>
+      <div class="stops">
+        <div class="join"><b></b><b></b></div>
+        <div class="pair">
+          <label>Origen<span class="select"><select id="from" aria-label="Estación de origen"></select></span></label>
+          <label>Destino<span class="select"><select id="to" aria-label="Estación de destino"></select></span></label>
+        </div>
+        <button id="swap" class="square" aria-label="Invertir sentido" title="Invertir sentido"><i data-i="swap"></i></button>
+      </div>
+      <div class="fields">
+        <label><i data-i="clock"></i><span>Hora de salida<span class="select"><select id="time" aria-label="Hora de salida"></select></span></span></label>
+        <label><i data-i="lever"></i><span>Conducción<span class="select"><select id="drive" aria-label="Modo de conducción"><option value="cab">Cabina</option><option value="manual">Asistida</option><option value="auto">Automática</option></select></span></span></label>
+      </div>
+      <div class="summary"><span id="stCount"></span><b></b><span id="km"></span><b></b><span id="duration"></span><b></b><span id="density"></span></div>
+      <button class="primary" id="start"><span>Iniciar recorrido</span><i data-i="arrow"></i></button>
+    </div>
+  </main>
+  <footer><span>Simulador independiente</span><button id="credits">Datos y créditos <i data-i="info"></i></button></footer>
+</section>
+
+<section id="game" hidden>
+  <canvas id="world"></canvas>
+  <div id="sceneFilter"></div>
+  <div id="cab" hidden><div class="pillar"></div><div class="pillar right"></div><div class="visor"></div><div class="wiper"></div></div>
+  <div id="hud">
+    <div class="top">
+      <button class="location panel" id="tripOpen" title="Consultar recorrido">
+        <span id="lineNum"></span><span><small id="where"></small><strong id="stopName"></strong></span><i data-i="list"></i>
+      </button>
+      <div class="metrics panel"><span><small>Reloj</small><strong id="watch"></strong></span><span><small id="timing"></small><strong id="schedule"></strong></span>
+        <span><small>A bordo</small><strong id="passengers"></strong></span><span><small>Puntos</small><strong id="score"></strong></span>
+      </div>
+      <nav>
+        <button class="square" id="speedup" title="Escala de tiempo (T)">1×</button>
+        <button class="square audio" aria-label="Silenciar audio"></button>
+        <button class="square" id="camera" title="Cambiar vista (C)" aria-label="Cambiar vista"><i data-i="camera"></i></button>
+        <button class="square" id="pause" aria-label="Pausa" title="Pausa (Esc)"><i data-i="pause"></i></button>
+      </nav>
+    </div>
+    <div id="routeBar"><div id="railProgress"></div><div id="dots"></div></div>
+    <div class="tag" id="viewName"></div>
+    <div id="message" role="status"></div>
+    <div class="bottom">
+      <div class="speed panel">
+        <div class="dial">
+          <svg viewBox="0 0 132 115" aria-hidden="true"><path d="M20 99 A54 54 0 1 1 112 99" pathLength="100"/><path id="gauge" d="M20 99 A54 54 0 1 1 112 99" pathLength="100"/></svg>
+          <strong id="speed">0</strong><small>km/h</small>
+        </div>
+        <div class="limits"><small>Límite</small><b id="limit">0</b><small>Objetivo</small><b id="recommended">0</b></div>
+      </div>
+      <div class="action panel">
+        <div class="readout"><span id="phase"></span><span id="remaining"></span></div>
+        <div class="progress"><div id="progress"></div></div>
+        <div id="tip"></div>
+      </div>
+      <div class="controlbox panel">
+        <div id="console" hidden>
+          <div class="indicators">
+            <b id="lever">N</b>
+            <span id="locked">Puertas</span><span id="signal">Señal</span>
+            <button id="horn" title="Bocina (H)" aria-label="Bocina"><i data-i="horn"></i> H</button>
+          </div>
+          <div class="handle">
+            <div id="scale"></div>
+            <input id="notches" type="range" min="-7" max="5" step="1" value="0" aria-label="Control de tracción y freno">
+          </div>
+        </div>
+        <div class="controls">
+          <button id="brake"><kbd>S</kbd>Freno</button>
+          <button id="neutral" hidden><kbd>N</kbd>Neutro</button>
+          <button id="go"><kbd>W</kbd>Tracción</button>
+          <button id="confirm" hidden><kbd>Q</kbd><span>Salida</span></button>
+          <button id="door"><kbd>E</kbd><span>Puertas</span></button>
+        </div>
+        <div class="subcontrols">
+          <button id="auto"><kbd>A</kbd> Automático</button>
+          <button class="square" id="horn2" title="Bocina (H)" aria-label="Bocina"><i data-i="horn"></i></button>
+          <button id="emergency"><i data-i="alert"></i> Emergencia</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<div id="loading" hidden><img src="assets/icono.svg" alt="" width="66"><h2>Preparando el tren</h2><p id="loadingName"></p><div></div></div>
+<dialog id="modal"><div id="dialogBody"></div></dialog>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

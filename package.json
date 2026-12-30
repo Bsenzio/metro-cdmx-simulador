@@ -1,0 +1,1 @@
+{"name":"metro-cdmx-simulador","version":"0.1.0","type":"module","private":true,"scripts":{"test":"node --test tests","start":"python -m http.server 8012 --bind 127.0.0.1"}}
