@@ -7,10 +7,13 @@
 <meta name="description" content="Conduce el Metro de la Ciudad de México desde tu navegador, celular o PC. Doce líneas, nueve cámaras y toda la ciudad a bordo.">
 <meta property="og:image" content="../assets/portada-mexa.png">
 <link rel="icon" href="../assets/metro.svg">
-<link rel="stylesheet" href="portada.css?v=403">
+<link rel="stylesheet" href="portada.css?v=405">
 </head>
 <body>
-<header><a href="./" class="logo"><img alt="" src="../assets/metro.svg" width="42" height="42">METRO CDMX</a><nav aria-label="Idioma"><button lang="es">ES</button><button lang="en">EN</button><button lang="ja">日本語</button></nav></header>
+<header><a href="./" class="logo"><img alt="" src="../assets/metro.svg" width="42" height="42">METRO CDMX</a>
+  <a class="salto" href="#operador"><svg viewBox="0 0 30 30" aria-hidden="true"><path d="M4 17h22l2 6q0 3-2 3H4q-2 0-2-3Z"/><circle cx="11" cy="7" r="4"/><path d="m12 11 2 6m4-3h4m-4 7h5"/></svg><span data-i="jump">La maquinita</span></a>
+  <a href="https://bsenzio-savinob.com/blog.html" target="_top" class="blog"><img src="bruno.png" width="27" height="27" alt=""><span data-i="blog">El blog de Bruno ↗</span></a>
+  <nav aria-label="Idioma"><button lang="es">ES</button><button lang="en">EN</button><button lang="ja">日本語</button></nav></header>
 <main>
 <section class="hero">
   <img class="poster" src="../assets/portada-mexa.png" alt="Metro Ciudad de México">
@@ -39,6 +42,58 @@
   <div><p data-i="instructions">Elige Automática para viajar de pasajero. En Cabina, abre y cierra con E. En verde confirma con Q. W aumenta tracción, S frena y N pone la palanca en neutro. Cambia de vista con C. En celular usa los botones en pantalla.</p>
   <p class="note" data-i="zip">Para Windows x64, extrae el ZIP completo y abre MetroCDMX.exe. La aplicación no tiene firma digital.</p></div>
 </section>
+<section class="operador" id="operador" aria-labelledby="titular">
+  <div class="arc-head">
+    <div class="kicker">03 &nbsp; / &nbsp; <span data-i="arcade">CONCEPTO DE ARCADE</span></div>
+    <h2 id="titular" data-i="operator">Conviértete tú también en operador del Metro</h2>
+  </div>
+  <figure class="maquina">
+    <div class="piso">
+      <div class="placa"><b>2</b> CUATRO CAMINOS <span>→</span> TASQUEÑA</div>
+      <div class="modelo">
+        <img class="cabina" loading="lazy" src="cabina-l2.webp" width="1900" height="1940" alt="Ajolín · Metro CDMX L2">
+      </div>
+      <button type="button" class="ver3d">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m16 2 13 7v14l-13 7-13-7V9zm0 28V16L3 9m13 7 13-7m-7 4L9 6"/></svg>
+        <span data-i="open3">Girar en 3D</span>
+      </button>
+      <div class="vistas" hidden>
+        <button type="button" aria-pressed="true" data-v="0">Ajolín</button>
+        <button type="button" aria-pressed="false" data-v="1" data-i="only">Cabina</button>
+        <button type="button" aria-pressed="false" data-v="2" data-i="panel">Mandos</button>
+        <button type="button" aria-pressed="false" data-v="3" data-i="parts">Despiece</button>
+      </div>
+      <button type="button" class="foto" hidden><span aria-hidden="true">← </span><span data-i="photo">Foto</span></button>
+    </div>
+    <figcaption aria-live="polite">
+      <span data-i="greet">¡Pásele, que hay lugar! El siguiente turno es tuyo.</span>
+      <span hidden data-i="loading">Preparando la cabina…</span>
+      <span hidden data-i="drag">Arrastra para girar o usa las flechas del teclado.</span>
+      <span hidden data-i="exploded">1 Base · 2 Asiento · 3 Carrocería · 4 Pupitre · 5 Pantallas · 6 Marquesina</span>
+      <span hidden data-i="oops">No se pudo abrir la vista 3D. Puedes volver a intentarlo.</span>
+    </figcaption>
+  </figure>
+  <div class="arc-body">
+    <p data-i="arcText">Ajolín, el ajolote de la Línea 2, ya va llegando a Bellas Artes. Ahora te toca a ti. Toma las palancas, vigila el andén en las pantallas laterales y frena justo en la marca.</p>
+    <div class="medidas">
+      <div><b>1.48 <small>m</small></b><span data-i="width">Ancho</span></div>
+      <div><b>1.86 <small>m</small></b><span data-i="depth">Fondo</span></div>
+      <div><b>2.10 <small>m</small></b><span data-i="height">Alto</span></div>
+    </div>
+    <h3 data-i="call">¿Te imaginas esta maquinita en tu local o en un evento?</h3>
+    <p class="talk" data-i="talk">Platícalo con SenzioTek.</p>
+    <div class="contacto">
+      <a class="whats" target="_blank" rel="noopener noreferrer" href="https://wa.me/524428116357?text=Hola%2C%20SenzioTek.%20Me%20interesa%20la%20cabina%20de%20Metro%20Ciudad%20de%20M%C3%A9xico.">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M28.7 15.6A12.6 12.6 0 0 1 10 26.7L3 29l2.2-7a12.6 12.6 0 1 1 23.5-6.4Z"/><path fill="currentColor" stroke="none" d="M10 9q1.5-1.3 2.6.2l1.5 3.4-1.5 2.1c1 2 2.6 3.5 4.6 4.3l2.2-2.2 3.8 1.9q.6 3.4-3.7 4.1C14 22 8.7 16.3 8.7 12.2Q8.7 10.4 10 9Z"/></svg>
+        <span>WhatsApp<small>+52 442 811 6357</small></span>
+      </a>
+      <a href="mailto:b.senzio@senzio-tek.com?subject=Cabina%20de%20Metro%20Ciudad%20de%20M%C3%A9xico" target="_blank" rel="noopener">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="6" width="28" height="20" rx="4"/><path d="m4 8 12 10L28 8"/></svg>
+        <span><strong data-i="email">Correo</strong><small>b.senzio@senzio-tek.com</small></span>
+      </a>
+    </div>
+  </div>
+</section>
 </main>
 <footer><span>Metro Ciudad de México</span><button type="button" class="support" aria-haspopup="dialog" data-i="footer">Ahí lo que guste cooperar, marchante · PayPal ↗</button></footer>
 <dialog id="caja" aria-labelledby="coffee-title">
@@ -47,5 +102,5 @@
   <h2 id="coffee-title" data-i="coffee">¡Invítame un cafecito!</h2>
   <div id="apoyo"></div>
 </dialog>
-<script type="module" src="idioma.js?v=403"></script>
+<script type="module" src="idioma.js?v=405"></script>
 </body></html>
